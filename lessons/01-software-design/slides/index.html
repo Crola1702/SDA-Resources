@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Manim Slides</title>
+<link href="software-design_assets/reveal.css" rel="stylesheet"/>
+<link href="software-design_assets/black.css" rel="stylesheet"/>
+<!-- Theme used for syntax highlighting of code -->
+<!-- <link rel="stylesheet" href="lib/css/zenburn.css"> -->
+<link href="software-design_assets/zenburn.css" rel="stylesheet"/>
+<!-- <link rel="stylesheet" href="index.css"> -->
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/9edea2a930fb498c.mp4" data-background-video-muted="">
+<aside class="notes" data-markdown="">Welcome. This lesson is an introduction to software design, and to the role of the software architect.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/c666e650c35d35ca.mp4">
+<aside class="notes" data-markdown="">Here is our problem. A concert venue wants an app to sell tickets.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/15d954480c1f2f7c.mp4">
+<aside class="notes" data-markdown="">The functional requirements are short. Browse shows, pick a seat, pay by card, and get the ticket by email.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/b9473d15700756b0.mp4">
+<aside class="notes" data-markdown="">Two teams build it. Both apps pass every one of these requirements in testing.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/4b2aeac78dbe179d.mp4">
+<aside class="notes" data-markdown="">Then a famous band announces a show. Fifty thousand fans open the app in the first minute.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/2d33e7a5c19fd4fb.mp4">
+<aside class="notes" data-markdown="">That is about eight hundred and thirty three fans per second. Each app can check out one hundred per second.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/10194d3a0a0c5a33.mp4">
+<aside class="notes" data-markdown="">Both apps do exactly the same things. But the two teams designed them differently.
+
+Ask the room: Both apps have the same features. Will they behave the same on sale day?</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/4852742f5d868f17.mp4">
+<aside class="notes" data-markdown="">Team A sends every request straight to checkout. There is no queue in between.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/45dce63f3c182117.mp4">
+<aside class="notes" data-markdown="">So when more than one hundred fans per second arrive, the extra requests time out.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/bee5bab6e8d3df74.mp4">
+<aside class="notes" data-markdown="">Team B puts a waiting room in front of checkout. It is a queue for fans.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/f660958a20a08079.mp4">
+<aside class="notes" data-markdown="">The waiting room admits fans at the rate checkout can handle, one hundred per second.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/0278e488b8b531de.mp4">
+<aside class="notes" data-markdown="">Now the sale opens. Team A serves 6,000 fans in the first minute. The other 44,000 requests time out.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/0fccc2349772a33f.mp4">
+<aside class="notes" data-markdown="">Team B serves the same hundred per second, but nobody is dropped. The last fan checks out after 8 minutes and 20 seconds.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/f96222da0b749503.mp4">
+<aside class="notes" data-markdown="">Here is the lens for this lesson. A design is not judged by which features exist.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/ac06cdc91ca9b2d2.mp4">
+<aside class="notes" data-markdown="">It is judged by how the system behaves under real forces, such as load, change and failure.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/d4ced6a681a82f59.mp4">
+<aside class="notes" data-markdown="">The difference between the two teams has a name. Let us sort requirements into two kinds.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/b6218a4ca4444190.mp4">
+<aside class="notes" data-markdown="">Show the seat map. That is something the system does, so it is a functional requirement.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/74ddd58312aa8bc4.mp4">
+<aside class="notes" data-markdown="">Next card: sell fifty thousand tickets in one minute.
+
+Ask the room: Which column does this card belong in?</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/a1136829aec4404e.mp4">
+<aside class="notes" data-markdown="">It is a characteristic. Selling fifty thousand tickets a minute is a force the design must survive.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/3ba4ce87eda41956.mp4">
+<aside class="notes" data-markdown="">Send the ticket by email. Again, something the system does: functional.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/b86f79dfd93145be.mp4">
+<aside class="notes" data-markdown="">Keep card data safe. Security shapes the whole structure, so it is a characteristic.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/d5ec9c5a4a3cc89d.mp4">
+<aside class="notes" data-markdown="">Add a payment provider in days. That is extensibility, a characteristic about change.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/eb9611ddef6d16f2.mp4">
+<aside class="notes" data-markdown="">Refund a cancelled show. A feature of the domain, so it is functional.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/ecf8fad2e7cb3c9f.mp4">
+<aside class="notes" data-markdown="">The book gives three tests for a characteristic. It is not a domain feature.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/a5038a11a39f0943.mp4">
+<aside class="notes" data-markdown="">It influences the structure of the design.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/9d14049ce09fd5c1.mp4">
+<aside class="notes" data-markdown="">And it is critical, or at least important, to the success of the application.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/ac8a0c4307334246.mp4">
+<aside class="notes" data-markdown="">Characteristics come in families. Operational ones describe how the system runs, like availability and elasticity.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/c95b2a51bb3876bc.mp4">
+<aside class="notes" data-markdown="">Structural ones describe the code, like maintainability and extensibility.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/8e0115755e399f64.mp4">
+<aside class="notes" data-markdown="">Cross-cutting ones touch everything, like security and accessibility.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/18e4f763f3f02448.mp4">
+<aside class="notes" data-markdown="">You cannot maximize all of them. The book suggests that stakeholders pick the top three.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/03fa1d143bece868.mp4">
+<aside class="notes" data-markdown="">For our ticket app, a good top three is elasticity, security and simplicity.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/907a8b3e11171ec4.mp4">
+<aside class="notes" data-markdown="">So what is software architecture? Our main book describes it with four dimensions.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/8999999fcaaa98fe.mp4">
+<aside class="notes" data-markdown="">The structure is the architecture style, for example layered or microservices.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/2c9c2cffc1bbb9ed.mp4">
+<aside class="notes" data-markdown="">The characteristics are the -ilities the system must support, like the ones we just sorted.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/2e7e2541bcf7ca25.mp4">
+<aside class="notes" data-markdown="">Decisions are rules the team must follow, for example only the service layer may touch the database.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/10c1a796fb4f072d.mp4">
+<aside class="notes" data-markdown="">Design principles are guidelines rather than rules, for example prefer asynchronous messaging.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/d7162deb8e74f5e6.mp4">
+<aside class="notes" data-markdown="">Architecture and design are not two boxes. They are two ends of one spectrum.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/12806dd281813bad.mp4">
+<aside class="notes" data-markdown="">To place a decision, ask three things. How many people does it affect, how long does it last, how hard is it to undo?</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/e255be0b1b84171a.mp4">
+<aside class="notes" data-markdown="">Naming a variable affects one person for a few minutes. Pure design.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/d3822441c3513fa0.mp4">
+<aside class="notes" data-markdown="">Picking a JSON library is still mostly design. It is easy to swap later.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/fe470571d0a5b03b.mp4">
+<aside class="notes" data-markdown="">Now place the waiting room we added for on-sale days.
+
+Ask the room: Where on the spectrum would you put adding a waiting room?</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/08850ce1e433b378.mp4">
+<aside class="notes" data-markdown="">Adding a waiting room changes how every request flows. That is architecture.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/db546c0d319cf30d.mp4">
+<aside class="notes" data-markdown="">Splitting the app into services affects every team for years. Far right.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/6fe6842082dd5e50.mp4">
+<aside class="notes" data-markdown="">The second edition calls this the third law. Most decisions sit on a spectrum between extremes.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/61c0b5684dac2632.mp4">
+<aside class="notes" data-markdown="">Who makes these decisions? The book lists eight expectations of a software architect.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/80ab2db0053eae8f.mp4">
+<aside class="notes" data-markdown="">Four are technical: decide, keep analyzing, stay current, and make sure decisions are followed.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/9adb6c3d5706ce40.mp4">
+<aside class="notes" data-markdown="">Four are about people and context. Broad experience, domain knowledge, people skills and politics.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/5084c681837f5dfa.mp4">
+<aside class="notes" data-markdown="">The book also draws knowledge as a triangle: what you know, and what you know you do not know.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/2fe5123e5d0753e2.mp4">
+<aside class="notes" data-markdown="">At the bottom is what you do not know you do not know. That is where surprises come from.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/60e56387e4f004d3.mp4">
+<aside class="notes" data-markdown="">Architects grow the middle. Knowing that options exist matters more than mastering each one.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/3d8cf24f0ed484dd.mp4">
+<aside class="notes" data-markdown="">Now back to the waiting room. The book's first law says that everything in architecture is a trade-off.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/3c1f03c216fc7713.mp4">
+<aside class="notes" data-markdown="">We compare three ways to survive on-sale day. Each gets one to three points per characteristic.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/903bd7b79a14de3f.mp4">
+<aside class="notes" data-markdown="">Scaling servers up is simple, but we pay for peak capacity all year, and it reacts slowly.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/123c1ed0f9278d20.mp4">
+<aside class="notes" data-markdown="">A waiting room absorbs any burst and is cheap, but it adds one more moving part.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/73cf52a795cf03c2.mp4">
+<aside class="notes" data-markdown="">A lottery also absorbs the burst, but registration and draws make it the most complex.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/4cc0c09c20b60fb0.mp4">
+<aside class="notes" data-markdown="">The waiting room has the best total, 8 of 9. Yet it still loses on simplicity.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/67e72fda89d7b6d8.mp4">
+<aside class="notes" data-markdown="">No option wins every column. We are not looking for the best design, only the least worst one.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/c89fddde60c3d91e.mp4">
+<aside class="notes" data-markdown="">And the second law says why is more important than how. So we must record why we chose it.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/7a2cc4838d02b005.mp4">
+<aside class="notes" data-markdown="">Architects record decisions in an Architecture Decision Record, or ADR. It is a short text file.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/9a1f7a9c12503501.mp4">
+<aside class="notes" data-markdown="">It has a title and a status, such as proposed, accepted or superseded.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/0f6bd09599bea479.mp4">
+<aside class="notes" data-markdown="">The context explains the forces. The decision states what we will do, in active voice.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/e77a8e00e57de536.mp4">
+<aside class="notes" data-markdown="">Consequences list the good and the bad. This is where the trade-off is written down.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/8c48b77c6571009d.mp4">
+<aside class="notes" data-markdown="">The book adds compliance, how we check the decision is followed, and notes with metadata.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/f959844b8cef74f2.mp4">
+<aside class="notes" data-markdown="">ADRs protect against three decision anti-patterns. Covering your assets means avoiding a decision.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/4c26f23727220f5c.mp4">
+<aside class="notes" data-markdown="">Groundhog Day means the same debate again and again. Nobody remembers why the decision was made.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/5adbd226ccf14681.mp4">
+<aside class="notes" data-markdown="">Email-driven architecture means the decision lives in an email thread that nobody can find.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/8cbc0e3097ffbb53.mp4">
+<aside class="notes" data-markdown="">Decisions drift unless something checks them. The book calls such a check a fitness function.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/9fe7fa1c981bbf91.mp4">
+<aside class="notes" data-markdown="">Here is a real one. Layers may only depend downward: the api uses the service, the service uses the db.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/1db1342066ad5287.mp4">
+<aside class="notes" data-markdown="">We start with an empty list of broken rules.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/446b011574f37315.mp4">
+<aside class="notes" data-markdown="">Next import: api uses service.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/13a8a25ccc088782.mp4">
+<aside class="notes" data-markdown="">Layer of service is below api, so this import is fine.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/87a9e03ac0b749db.mp4">
+<aside class="notes" data-markdown="">Next import: service uses db.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/73701c195a7a50b5.mp4">
+<aside class="notes" data-markdown="">Layer of db is below service, so this import is fine.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/977e480efc8f85fb.mp4">
+<aside class="notes" data-markdown="">Next import: service uses api.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/a14bc391e698a77e.mp4">
+<aside class="notes" data-markdown="">But api sits above service. This import points upward.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/9b2a891cf3814d9f.mp4">
+<aside class="notes" data-markdown="">So we record service -&gt; api.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/5a511c409d1171cc.mp4">
+<aside class="notes" data-markdown="">No imports are left, so the loop ends.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/5ae5947dd391746c.mp4">
+<aside class="notes" data-markdown="">The function returns one violation. In a test suite, this check fails the build.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/1120b8d630eb57c2.mp4">
+<aside class="notes" data-markdown="">Run it in every build, and the layering decision in the ADR can no longer drift silently.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/4c0e3179c9db777f.mp4">
+<aside class="notes" data-markdown="">Let us summarize what we learned.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/c75a856fcbb13ece.mp4">
+<aside class="notes" data-markdown="">First, functional requirements say what the system does. Characteristics say how well it does it.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/823f8f706f18c157.mp4">
+<aside class="notes" data-markdown="">Second, architecture and design are one spectrum. Architecture is the end that is expensive to change.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/6ced086cdb290038.mp4">
+<aside class="notes" data-markdown="">Third, every option has a weakness. We pick the least worst one for our top three characteristics.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/4b5d442436d0e18d.mp4">
+<aside class="notes" data-markdown="">Fourth, we write down why in a decision record, and we protect it with a fitness function.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-design_assets/38680ce6bb1ccabe.mp4">
+<aside class="notes" data-markdown="">That is all for this lesson. Write down one question and bring it to the next session.
+
+Prompts if the room is quiet: Which architectural characteristics would you pick as the top three for our ticket app, and why? Name a decision from your last project that sat at the architecture end of the spectrum. What fitness function could protect the waiting room decision?</aside>
+</section>
+</div>
+</div>
+<script src="software-design_assets/reveal.js"></script>
+<script src="software-design_assets/notes.js"></script>
+<!-- To include plugins, see: https://revealjs.com/plugins/ -->
+<script src="software-design_assets/markdown.js"></script>
+<!-- <script src="index.js"></script> -->
+<script>
+      Reveal.initialize({
+        /// The list of RevealJS plugins.
+        plugins: [ RevealMarkdown, RevealNotes ],
+        // The "normal" size of the presentation, aspect ratio will
+        // be preserved when the presentation is scaled to fit different
+        // resolutions. Can be specified using percentage units.
+        width: '100%',
+        height: '100%',
+        // Factor of the display size that should remain empty around
+        // the content
+        margin: 0.04,
+        // Bounds for smallest/largest possible scale to apply to content
+        minScale: 0.2,
+        maxScale: 2.0,
+        // Display presentation control arrows
+        controls: false,
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: true,
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'bottom-right',
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+        // Display a presentation progress bar
+        progress: false,
+        // Display the page number of the current slide
+        // - true:    Show slide number
+        // - false:   Hide slide number
+        //
+        // Can optionally be set as a string that specifies the number formatting:
+        // - "h.v":   Horizontal . vertical slide number (default)
+        // - "h/v":   Horizontal / vertical slide number
+        // - "c":   Flattened slide number
+        // - "c/t":   Flattened slide number / total slides
+        //
+        // Alternatively, you can provide a function that returns the slide
+        // number for the current slide. The function should take in a slide
+        // object and return an array with one string [slideNumber] or
+        // three strings [n1,delimiter,n2]. See #formatSlideNumber().
+        slideNumber: false,
+        // Can be used to limit the contexts in which the slide number appears
+        // - "all":      Always show the slide number
+        // - "print":    Only when printing to PDF
+        // - "speaker":  Only in the speaker view
+        showSlideNumber: 'all',
+        // Use 1 based indexing for # links to match slide number (default is zero
+        // based)
+        hashOneBasedIndex: false,
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: false,
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: false,
+        // Enable support for jump-to-slide navigation shortcuts
+        jumpToSlide: true,
+        // Push each slide change to the browser history.  Implies `hash: true`
+        history: false,
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+        // Optional function that blocks keyboard events when retuning false
+        //
+        // If you set this to 'focused', we will only capture keyboard events
+        // for embedded decks when they are in focus
+        keyboardCondition: null,
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+        // Enable the slide overview mode
+        overview: true,
+        // Vertical centering of slides
+        center: true,
+        // Enables touch navigation on devices with touch input
+        touch: true,
+        // Loop the presentation
+        loop: false,
+        // Change the presentation direction to be RTL
+        rtl: false,
+        // Changes the behavior of our navigation directions.
+        //
+        // "default"
+        // Left/right arrow keys step between horizontal slides, up/down
+        // arrow keys step between vertical slides. Space key steps through
+        // all slides (both horizontal and vertical).
+        //
+        // "linear"
+        // Removes the up/down arrows. Left/right arrows step through all
+        // slides (both horizontal and vertical).
+        //
+        // "grid"
+        // When this is enabled, stepping left/right from a vertical stack
+        // to an adjacent vertical stack will land you at the same vertical
+        // index.
+        //
+        // Consider a deck with six slides ordered in two vertical stacks:
+        // 1.1    2.1
+        // 1.2    2.2
+        // 1.3    2.3
+        //
+        // If you're on slide 1.3 and navigate right, you will normally move
+        // from 1.3 -> 2.1. If "grid" is used, the same navigation takes you
+        // from 1.3 -> 2.3.
+        navigationMode: 'default',
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+        // Turns fragments on and off globally
+        fragments: true,
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: true,
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+        // Flags if we should show a help overlay when the question-mark
+        // key is pressed
+        help: true,
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+        // Global override for autolaying embedded media (video/audio/iframe)
+        // - null:   Media will only autoplay if data-autoplay is present
+        // - true:   All media will autoplay, regardless of individual setting
+        // - false:  No media will autoplay, regardless of individual setting
+        autoPlayMedia: null,
+        // Global override for preloading lazy-loaded iframes
+        // - null:   Iframes with data-src AND data-preload will be loaded when within
+        //           the viewDistance, iframes with only data-src will be loaded when visible
+        // - true:   All iframes with data-src will be loaded when within the viewDistance
+        // - false:  All iframes with data-src will be loaded only when visible
+        preloadIframes: null,
+        // Can be used to globally disable auto-animation
+        autoAnimate: true,
+        // Optionally provide a custom element matcher that will be
+        // used to dictate which elements we can animate between.
+        autoAnimateMatcher: null,
+        // Default settings for our auto-animate transitions, can be
+        // overridden per-slide or per-element via data arguments
+        autoAnimateEasing: 'ease',
+        autoAnimateDuration: 1.0,
+        autoAnimateUnmatched: true,
+        // CSS properties that can be auto-animated. Position & scale
+        // is matched separately so there's no need to include styles
+        // like top/right/bottom/left, width/height or margin.
+        autoAnimateStyles: ['opacity', 'color', 'background-color', 'padding', 'font-size', 'line-height', 'letter-spacing', 'border-width', 'border-color', 'border-radius', 'outline', 'outline-offset'],
+        // Controls automatic progression to the next slide
+        // - 0:      Auto-sliding only happens if the data-autoslide HTML attribute
+        //           is present on the current slide or fragment
+        // - 1+:     All slides will progress automatically at the given interval
+        // - false:  No auto-sliding, even if data-autoslide is present
+        autoSlide: 0,
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+        // Use this method for navigation when auto-sliding (defaults to navigateNext)
+        autoSlideMethod: null,
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+        // Opens links in an iframe preview overlay
+        // Add `data-preview-link` and `data-preview-link="false"` to customize each link
+        // individually
+        previewLinks: false,
+        // Exposes the reveal.js API through window.postMessage
+        postMessage: true,
+        // Dispatches all reveal.js events to the parent window through postMessage
+        postMessageEvents: false,
+        // Focuses body when page changes visibility to ensure keyboard shortcuts work
+        focusBodyOnPageVisibilityChange: true,
+        // Transition style
+        transition: 'none', // none/fade/slide/convex/concave/zoom
+        // Transition speed
+        transitionSpeed: 'default', // default/fast/slow
+        // Transition style for full page slide backgrounds
+        backgroundTransition: 'none', // none/fade/slide/convex/concave/zoom
+        // The maximum number of pages a single slide can expand onto when printing
+        // to PDF, unlimited by default
+        pdfMaxPagesPerSlide: Number.POSITIVE_INFINITY,
+        // Prints each fragment on a separate slide
+        pdfSeparateFragments: true,
+        // Offset used to reduce the height of content within exported PDF pages.
+        // This exists to account for environment differences based on how you
+        // print to PDF. CLI printing options, like phantomjs and wkpdf, can end
+        // on precisely the total height of the document whereas in-browser
+        // printing has to end one pixel before.
+        pdfPageHeightOffset: -1,
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+        // The display mode that will be used to show slides
+        display: 'block',
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000
+      });
+      // Override SPACE to play / pause the video
+      Reveal.addKeyBinding(
+        {
+          keyCode: 32,
+          key: 'SPACE',
+          description: 'Play / pause video'
+        },
+        () => {
+          var currentVideos = Reveal.getCurrentSlide().slideBackgroundContentElement.getElementsByTagName("video");
+          if (currentVideos.length > 0) {
+            if (currentVideos[0].paused == true) currentVideos[0].play();
+            else currentVideos[0].pause();
+          } else {
+            Reveal.next();
+          }
+        }
+      );
+    </script>
+</body>
+</html>

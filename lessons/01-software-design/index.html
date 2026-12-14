@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introduction to software design: study guide</title>
+<style>
+body { font-family: system-ui, sans-serif; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; color: #1d2329; }
+a { color: #0b5cad; }
+img, video { max-width: 100%; border-radius: 6px; }
+video { width: 100%; background: #000; }
+pre { background: #f3f5f7; padding: .8rem; overflow-x: auto; border-radius: 6px; }
+code { font-size: .92em; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid #d0d7de; padding: .35rem .6rem; text-align: left; }
+.links { display: flex; gap: 1.2rem; flex-wrap: wrap; margin: .6rem 0 1.4rem; }
+</style>
+</head>
+<body>
+<p><a href="../../">SDA Resources</a></p>
+<video controls preload="metadata" src="software-design.mp4"></video>
+<div class="links"><a href="slides/">Open the slides</a> <a href="software-design.mp4" download>Download the video</a></div>
+<h1 id="introduction-to-software-design-study-guide">Introduction to
+software design: study guide</h1>
+<p>The guide follows the arc of the video: a concrete problem with a
+cost model, the two kinds of requirements, architecture versus design,
+the architect's role, trade-offs, decisions, and a fitness function in
+code.</p>
+<h2 id="1-the-problem-same-features-different-outcome">1. The problem:
+same features, different outcome</h2>
+<p>A concert venue wants a ticket app. The functional requirements are
+short: browse shows, pick a seat, pay by card, get the ticket by email.
+Two teams build it, and both apps pass every requirement in testing.</p>
+<p>Then a famous band announces a show: <strong>50,000 fans open the app
+in the first minute</strong>, about 833 per second. Each app can check
+out <strong>100 fans per second</strong>.</p>
+<p>The features are identical, but the two designs are not:</p>
+<ul>
+<li><strong>Team A: fans -&gt; checkout.</strong> Every request goes
+straight to checkout, with no queue in between. Above 100 requests per
+second, the extra requests time out.</li>
+<li><strong>Team B: fans -&gt; waiting room -&gt; checkout.</strong> A
+<strong>waiting room</strong> (a queue) sits in front of checkout and
+admits fans at the rate checkout can handle, 100 per second.</li>
+</ul>
+<p>The outcome on sale day follows from the designs:</p>
+<ul>
+<li><strong>Team A</strong> serves 6,000 fans in the first minute (100
+per second times 60 seconds) and the other <strong>44,000 requests time
+out</strong> (88 percent; simplified, retries are not modelled).</li>
+<li><strong>Team B</strong> is not faster, but nobody is dropped and
+everyone gets a turn: all 50,000 fans are served in 500 seconds,
+<strong>8 min 20 s</strong>.</li>
+</ul>
+<p>The cost model for the whole lesson:</p>
+<blockquote>
+<p><strong>A design is judged by how the system behaves under real
+forces (load, change, failure), not by which features
+exist.</strong></p>
+</blockquote>
+<p><img src="images/01-problem.png"
+alt="Same features, two designs, very different outcome" /></p>
+<h2 id="2-functional-requirements-vs-architectural-characteristics">2.
+Functional requirements vs architectural characteristics</h2>
+<ul>
+<li>A <strong>functional requirement</strong> says <em>what</em> the
+system does (show the seat map, send the ticket by email, refund a
+cancelled show).</li>
+<li>An <strong>architectural characteristic</strong> (an "-ility") says
+<em>how well</em> it does it and under which forces (sell 50,000 tickets
+in a minute, keep card data safe, add a payment provider in days).</li>
+</ul>
+<p>Fundamentals of Software Architecture gives three tests. An
+architectural characteristic:</p>
+<ol type="1">
+<li>specifies a consideration that is <strong>not a feature of the
+domain</strong>,</li>
+<li><strong>influences some structural aspect</strong> of the
+design,</li>
+<li>is <strong>critical or important</strong> to the application's
+success.</li>
+</ol>
+<p><img src="images/02-requirements.png"
+alt="Sorting requirements into two columns" /></p>
+<p>Characteristics come in families:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Family</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Operational</td>
+<td>availability, performance, scalability, elasticity</td>
+</tr>
+<tr class="even">
+<td>Structural</td>
+<td>maintainability, extensibility, portability, testability</td>
+</tr>
+<tr class="odd">
+<td>Cross-cutting</td>
+<td>security, accessibility, privacy, legal</td>
+</tr>
+</tbody>
+</table>
+<p>You cannot maximize all of them: every one you support adds
+complexity. Keep a short list and have the stakeholders pick the
+<strong>top three</strong> in any order. For the ticket app, a
+reasonable top three is elasticity, security and simplicity.</p>
+<p><img src="images/03-families.png"
+alt="Families of architectural characteristics" /></p>
+<h2 id="3-what-is-software-architecture-architecture-vs-design">3. What
+is software architecture? Architecture vs design</h2>
+<p>Richards and Ford describe architecture with four dimensions:</p>
+<ul>
+<li><strong>Structure:</strong> the architecture style (layered,
+microservices, ...).</li>
+<li><strong>Architectural characteristics:</strong> the -ilities the
+system must support.</li>
+<li><strong>Architecture decisions:</strong> rules the team must follow
+("only the service layer may access the database").</li>
+<li><strong>Design principles:</strong> guidelines rather than rules
+("prefer asynchronous messaging between services").</li>
+</ul>
+<p><img src="images/04-dimensions.png"
+alt="The four dimensions of software architecture" /></p>
+<p>Architecture and design are not two boxes but <strong>two ends of a
+spectrum</strong>. To place a decision, ask: how many people does it
+affect, how long will it last, and how hard is it to undo? Naming a
+variable is pure design; splitting the system into services is
+architecture; adding a waiting room for on-sale days sits near the
+architecture end. This is the <strong>Third Law of Software
+Architecture</strong>: most architecture decisions are not binary but
+sit on a spectrum between extremes.</p>
+<p>In this course, <em>software design</em> means the decisions about
+the structure of code and systems that keep future change cheap and keep
+the system fit for its characteristics. The tactical end is usually
+called design, the strategic end architecture.</p>
+<p><img src="images/05-spectrum.png"
+alt="Architecture versus design is a spectrum" /></p>
+<h2 id="4-the-role-of-the-software-architect">4. The role of the
+software architect</h2>
+<p>Richards and Ford list eight expectations of an architect: make
+architecture decisions; continually analyze the architecture; keep
+current with the latest trends; ensure compliance with decisions;
+diverse exposure and experience; have business domain knowledge; possess
+interpersonal skills; understand and navigate politics. Four are
+technical, four are about people and context.</p>
+<p><img src="images/06-architect.png"
+alt="Eight expectations of an architect" /></p>
+<p><strong>Technical breadth</strong> is drawn as a knowledge triangle:
+the stuff you know, the stuff you know you do not know, and the stuff
+you do not know you do not know. Developers grow the top (depth);
+architects grow the middle (breadth). Knowing that a solution exists,
+and its trade-offs, matters more for an architect than mastering every
+tool.</p>
+<h2 id="5-trade-offs-the-least-worst-option">5. Trade-offs: the least
+worst option</h2>
+<blockquote>
+<p><strong>First Law of Software Architecture:</strong> everything in
+software architecture is a trade-off.</p>
+</blockquote>
+<p>Three ways to survive on-sale day, scored from 1 (poor) to 3 (good)
+against the top characteristics (illustrative scores):</p>
+<table>
+<thead>
+<tr class="header">
+<th>Option</th>
+<th>Elasticity</th>
+<th>Simplicity</th>
+<th>Cost</th>
+<th>Total</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Scale servers up</td>
+<td>2</td>
+<td>3</td>
+<td>1</td>
+<td>6</td>
+</tr>
+<tr class="even">
+<td>Waiting room</td>
+<td>3</td>
+<td>2</td>
+<td>3</td>
+<td>8</td>
+</tr>
+<tr class="odd">
+<td>Lottery</td>
+<td>3</td>
+<td>1</td>
+<td>2</td>
+<td>6</td>
+</tr>
+</tbody>
+</table>
+<p>The waiting room has the best total, but it still loses on
+simplicity: <strong>no option wins every column</strong>. Richards and
+Ford tell architects to aim for the <em>least worst</em> architecture,
+not the best one.</p>
+<blockquote>
+<p><strong>Second Law of Software Architecture:</strong> why is more
+important than how.</p>
+</blockquote>
+<p><img src="images/07-tradeoffs.png"
+alt="No option wins every column" /></p>
+<h2 id="6-architecture-decisions-and-adrs">6. Architecture decisions and
+ADRs</h2>
+<p>An <strong>Architecture Decision Record (ADR)</strong> is a short
+text document per decision. The basic structure has five sections,
+<strong>Title, Status, Context, Decision, Consequences</strong>, plus
+two the authors add: <strong>Compliance</strong> (how the decision is
+governed, manually or with fitness functions) and <strong>Notes</strong>
+(author, approval, dates). Status is typically proposed, accepted or
+superseded.</p>
+<p><img src="images/08-adr.png" alt="An ADR for the waiting room" /></p>
+<p>ADRs guard against three decision anti-patterns:</p>
+<ul>
+<li><strong>Covering Your Assets:</strong> avoiding or deferring a
+decision out of fear of being wrong.</li>
+<li><strong>Groundhog Day:</strong> the same decision is discussed again
+and again because nobody knows why it was made.</li>
+<li><strong>Email-Driven Architecture:</strong> the decision is lost in
+an email thread nobody can find.</li>
+</ul>
+<h2 id="7-code-a-fitness-function">7. Code: a fitness function</h2>
+<p>Decisions drift unless something checks them. A <strong>fitness
+function</strong> is an automated check of an architectural
+characteristic or decision. This one enforces layering, where
+dependencies may only point downward (api, then service, then db):</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>LAYER <span class="op">=</span> {<span class="st">&quot;api&quot;</span>: <span class="dv">0</span>, <span class="st">&quot;service&quot;</span>: <span class="dv">1</span>, <span class="st">&quot;db&quot;</span>: <span class="dv">2</span>}</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> layer_violations(imports):</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    broken <span class="op">=</span> []</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> src, dst <span class="kw">in</span> imports:</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> LAYER[dst] <span class="op">&lt;</span> LAYER[src]:</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>            broken.append(<span class="ss">f&quot;</span><span class="sc">{</span>src<span class="sc">}</span><span class="ss"> -&gt; </span><span class="sc">{</span>dst<span class="sc">}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> broken</span></code></pre></div>
+<p>With the imports <code>api -&gt; service</code>,
+<code>service -&gt; db</code> and <code>service -&gt; api</code>, the
+function returns <code>["service -&gt; api"]</code>: the service imports
+the api layer above it. Run in every build, the check fails the build
+and the layering decision cannot drift silently. Tools such as ArchUnit
+(Java) or import-linter (Python) do the same at scale.</p>
+<p><img src="images/09-fitness.png"
+alt="Tracing the fitness function" /></p>
+<h2 id="self-check">Self-check</h2>
+<ol type="1">
+<li>Give two functional requirements and two architectural
+characteristics for an app you know. Apply the three tests to the
+characteristics.</li>
+<li>Why did Team B survive on-sale day with the same checkout capacity
+as Team A? Redo the 6,000, 44,000 and 8 min 20 s calculations.</li>
+<li>Name the four dimensions of software architecture and give an
+example of a decision and a design principle.</li>
+<li>Place three decisions from your current project on the
+design-to-architecture spectrum. What questions did you ask?</li>
+<li>What does "least worst architecture" mean, and why is there no best
+one?</li>
+<li>Write a five-section ADR for a decision you made recently. Which
+anti-pattern would it have prevented?</li>
+<li>What fitness function would protect the waiting-room decision?</li>
+</ol>
+
+</body>
+</html>

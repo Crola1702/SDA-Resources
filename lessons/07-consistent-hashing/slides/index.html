@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Manim Slides</title>
+<link href="consistent-hashing_assets/reveal.css" rel="stylesheet"/>
+<link href="consistent-hashing_assets/black.css" rel="stylesheet"/>
+<!-- Theme used for syntax highlighting of code -->
+<!-- <link rel="stylesheet" href="lib/css/zenburn.css"> -->
+<link href="consistent-hashing_assets/zenburn.css" rel="stylesheet"/>
+<!-- <link rel="stylesheet" href="index.css"> -->
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/d2d8617e36f46b76.mp4" data-background-video-muted="">
+<aside class="notes" data-markdown="">Welcome. Today we learn consistent hashing. Many distributed caches and databases rely on it.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/c5e07cfbe4ded119.mp4">
+<aside class="notes" data-markdown="">Here is our problem. We have twelve keys, for example twelve blog posts, and three cache servers.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/989824b97fe80875.mp4">
+<aside class="notes" data-markdown="">Every key must live on exactly one server. Every client must find it again without asking around.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/4883b80f3202598e.mp4">
+<aside class="notes" data-markdown="">Here is the cost model. Servers come and go all the time. So we count how many keys move when a server is added.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/9c06a544883343f0.mp4">
+<aside class="notes" data-markdown="">Every moved key is a cache miss, so fewer moves means a healthier database. Keep this cost in mind.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/64de71624a210e62.mp4">
+<aside class="notes" data-markdown="">The first idea most people have is simple. Hash the key, then take the remainder when dividing by the number of servers.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/6cdabe847eedc6f2.mp4">
+<aside class="notes" data-markdown="">With three servers, every key lands on one of them. The color shows which server holds each key.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/e6148185a774ed99.mp4">
+<aside class="notes" data-markdown="">Now traffic grows and we add a fourth server. N changes from three to four, and so does every answer.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/4f23774700da9f58.mp4">
+<aside class="notes" data-markdown="">Let us recompute every key. The red outlines mark the 9 keys whose remainder changed.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/61f4e4d2f3772320.mp4">
+<aside class="notes" data-markdown="">Watch them move. 9 of the twelve keys change servers, three quarters of the whole cache.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/59a90e5e3f48769e.mp4">
+<aside class="notes" data-markdown="">This is not bad luck. With N going from three to four, three keys out of every twelve stay put, and nine move.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/4c018d4224e9914f.mp4">
+<aside class="notes" data-markdown="">Consistent hashing starts from a different picture. Imagine a circle with positions from zero to three hundred and fifty nine.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/68b62b2ac9556449.mp4">
+<aside class="notes" data-markdown="">We use the very same hash function for servers and for keys. Each server name lands at one spot on the circle.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/86c3443d5f912133.mp4">
+<aside class="notes" data-markdown="">The twelve keys land on the same circle. The numbers inside the circle are post one to post twelve.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/4f2eb16c825cd161.mp4">
+<aside class="notes" data-markdown="">Here is the rule for lookup. Start at the key and walk clockwise until you meet a server. That server owns the key.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/7b2d7fb3745e32ef.mp4">
+<aside class="notes" data-markdown="">Take post five at position 121. Walking clockwise, the first server is A at 152. So post five lives on A.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/e7f322f9b2a0ce7b.mp4">
+<aside class="notes" data-markdown="">Every key does the same, so colors now show who owns what. Notice that wrapping around past 359 is allowed.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/8869985c986cd6f0.mp4">
+<aside class="notes" data-markdown="">Now the interesting part. We add server D, and its name hashes to position 306.
+
+Ask the room: Which keys will move when D joins, and how many of the 12? Let students point at them before you click.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/5951a7d09d1313a7.mp4">
+<aside class="notes" data-markdown="">Only 2 keys move, posts one and nine. D sits between C and B, so it takes over just the stretch behind it.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/c4b4e72111ba12ff.mp4">
+<aside class="notes" data-markdown="">Compare with modulo. There nine keys moved, here only two. The other ten keys did not notice that a server joined.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/71672f68bdcf1e61.mp4">
+<aside class="notes" data-markdown="">Removing a server works the same way in reverse. Suppose server B crashes. Its keys just continue clockwise to the next server.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/aa1da0e44d2429aa.mp4">
+<aside class="notes" data-markdown="">Only the crashed server's keys move, and nothing else is reshuffled. Add and remove both touch one small stretch of the circle.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/d207b580cccbeb71.mp4">
+<aside class="notes" data-markdown="">There is one catch. With only one point per server, the stretches are uneven. Some servers get far more keys.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/b7d18639fd198978.mp4">
+<aside class="notes" data-markdown="">The bars show the share of the circle each server owns. Server B holds about forty percent, server A only about twenty six. The dashed line is a fair share.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/240f19766dcdb21a.mp4">
+<aside class="notes" data-markdown="">The fix is to hash each server several times. We use names like server-A slash one, slash two. These extra points are called virtual nodes.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/9ab0db65ff5c8208.mp4">
+<aside class="notes" data-markdown="">With three virtual nodes each, the gap shrinks a little, from fourteen points to eleven.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/ac3e24c9e790012d.mp4">
+<aside class="notes" data-markdown="">With ten virtual nodes each, the pieces average out. Every server sits close to a fair third.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/41d31f8f2845fca8.mp4">
+<aside class="notes" data-markdown="">More virtual nodes give a fairer load. Real systems often use hundreds, and a bigger server can simply get more of them.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/ef3bad4d08f82c62.mp4">
+<aside class="notes" data-markdown="">Now the real world. Imagine a cache cluster with ten servers that we grow to eleven during a busy day.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/6afd0e8874da1ad2.mp4">
+<aside class="notes" data-markdown="">The cluster holds one million hot keys and serves twenty thousand reads per second. Ninety eight percent of reads are answered by the cache.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/0c238304bf3c6ec1.mp4">
+<aside class="notes" data-markdown="">With modulo, a key stays only when both remainders agree. So ten out of every eleven keys change server. That is about nine hundred nine thousand keys.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/ffea814e5c040dd2.mp4">
+<aside class="notes" data-markdown="">With the ring, the new server takes only its own stretch. That is about one eleventh of the keys. That is roughly ninety one thousand keys.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/3813611d21efe5ca.mp4">
+<aside class="notes" data-markdown="">Now what the database sees. Normally only two percent of reads miss the cache. So the database handles about four hundred reads per second.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/3dcad9a92c9a03d8.mp4">
+<aside class="notes" data-markdown="">After a modulo resize almost every key is cold. The database suddenly gets about eighteen thousand reads per second. That is a stampede, and it can knock the database over.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/c7544d8cf8d276e7.mp4">
+<aside class="notes" data-markdown="">After a ring resize, only about one in eleven keys is cold. The database sees about twenty two hundred reads per second, which it can survive.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/adb731b4c402dd91.mp4">
+<aside class="notes" data-markdown="">That is the whole point. Adding a server to a ring of N moves about one over N of the keys. Not nearly all of them.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/20f2d6e36baeb5dd.mp4">
+<aside class="notes" data-markdown="">Let us summarize what we learned, in four points.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/878743d7a0213178.mp4">
+<aside class="notes" data-markdown="">First, modulo hashing is fragile. Changing the number of servers reshuffles almost everything.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/de467317227361de.mp4">
+<aside class="notes" data-markdown="">Second, the ring gives each server a stretch of the circle. A new server only takes keys from one neighbor.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/d3c360fa72a3185a.mp4">
+<aside class="notes" data-markdown="">Third, virtual nodes give every server many small stretches. That evens out the load.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/4914a430d07151d1.mp4">
+<aside class="notes" data-markdown="">Fourth, with N servers only about one in N keys moves. That keeps caches warm during a resize.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/c4a4c831c0d7a48e.mp4">
+<aside class="notes" data-markdown="">Finally, the code. Here is a small HashRing class. The real code is on the left, the ring on the right.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/fcca63acf9b5ba34.mp4">
+<aside class="notes" data-markdown="">Each click runs one line of the real class. The hash function h is the same md5 based function we used all along.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/29b41415cb21f62a.mp4">
+<aside class="notes" data-markdown="">The constructor starts with an empty list of points on the ring.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/e0778d43b26b943f.mp4">
+<aside class="notes" data-markdown="">add hashes the server name and inserts the point in sorted order.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/1576449d07943a82.mp4">
+<aside class="notes" data-markdown="">add hashes the server name and inserts the point in sorted order.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/a14fa46b1f0aae54.mp4">
+<aside class="notes" data-markdown="">add hashes the server name and inserts the point in sorted order.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/36378145736d537c.mp4">
+<aside class="notes" data-markdown="">lookup first hashes the key to find its spot on the ring.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/a60e887dd3dd5415.mp4">
+<aside class="notes" data-markdown="">bisect_left finds the first server point at or after the key.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/21f90b311859a243.mp4">
+<aside class="notes" data-markdown="">The index equals the list length, so the modulo wraps it to zero.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/5be7d580d564686b.mp4">
+<aside class="notes" data-markdown="">The server at that index owns the key.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/265fde142e66f41f.mp4">
+<aside class="notes" data-markdown="">add hashes the server name and inserts the point in sorted order.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/32ce284a128d962b.mp4">
+<aside class="notes" data-markdown="">lookup first hashes the key to find its spot on the ring.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/575472be6936a344.mp4">
+<aside class="notes" data-markdown="">bisect_left finds the first server point at or after the key.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/616df9cbeb350d09.mp4">
+<aside class="notes" data-markdown="">The index is already inside the list, so the modulo changes nothing.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/3d1cbb8b485d6e2c.mp4">
+<aside class="notes" data-markdown="">The server at that index owns the key.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/3212f4144956aab8.mp4">
+<aside class="notes" data-markdown="">That is the whole class. Add and lookup are a few lines each. The ring does the hard work of keeping moves small.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistent-hashing_assets/daf19b22ad8b0fa0.mp4">
+<aside class="notes" data-markdown="">That is all for this lesson. Write down one question and bring it to the next session.
+
+Prompts if the room is quiet: Why does modulo move three quarters of the keys when N goes from 3 to 4? What happens to load if one server gets 100 virtual nodes and the others get 10? Where else could a ring help: sharded databases, load balancers, CDNs?</aside>
+</section>
+</div>
+</div>
+<script src="consistent-hashing_assets/reveal.js"></script>
+<script src="consistent-hashing_assets/notes.js"></script>
+<!-- To include plugins, see: https://revealjs.com/plugins/ -->
+<script src="consistent-hashing_assets/markdown.js"></script>
+<!-- <script src="index.js"></script> -->
+<script>
+      Reveal.initialize({
+        /// The list of RevealJS plugins.
+        plugins: [ RevealMarkdown, RevealNotes ],
+        // The "normal" size of the presentation, aspect ratio will
+        // be preserved when the presentation is scaled to fit different
+        // resolutions. Can be specified using percentage units.
+        width: '100%',
+        height: '100%',
+        // Factor of the display size that should remain empty around
+        // the content
+        margin: 0.04,
+        // Bounds for smallest/largest possible scale to apply to content
+        minScale: 0.2,
+        maxScale: 2.0,
+        // Display presentation control arrows
+        controls: false,
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: true,
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'bottom-right',
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+        // Display a presentation progress bar
+        progress: false,
+        // Display the page number of the current slide
+        // - true:    Show slide number
+        // - false:   Hide slide number
+        //
+        // Can optionally be set as a string that specifies the number formatting:
+        // - "h.v":   Horizontal . vertical slide number (default)
+        // - "h/v":   Horizontal / vertical slide number
+        // - "c":   Flattened slide number
+        // - "c/t":   Flattened slide number / total slides
+        //
+        // Alternatively, you can provide a function that returns the slide
+        // number for the current slide. The function should take in a slide
+        // object and return an array with one string [slideNumber] or
+        // three strings [n1,delimiter,n2]. See #formatSlideNumber().
+        slideNumber: false,
+        // Can be used to limit the contexts in which the slide number appears
+        // - "all":      Always show the slide number
+        // - "print":    Only when printing to PDF
+        // - "speaker":  Only in the speaker view
+        showSlideNumber: 'all',
+        // Use 1 based indexing for # links to match slide number (default is zero
+        // based)
+        hashOneBasedIndex: false,
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: false,
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: false,
+        // Enable support for jump-to-slide navigation shortcuts
+        jumpToSlide: true,
+        // Push each slide change to the browser history.  Implies `hash: true`
+        history: false,
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+        // Optional function that blocks keyboard events when retuning false
+        //
+        // If you set this to 'focused', we will only capture keyboard events
+        // for embedded decks when they are in focus
+        keyboardCondition: null,
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+        // Enable the slide overview mode
+        overview: true,
+        // Vertical centering of slides
+        center: true,
+        // Enables touch navigation on devices with touch input
+        touch: true,
+        // Loop the presentation
+        loop: false,
+        // Change the presentation direction to be RTL
+        rtl: false,
+        // Changes the behavior of our navigation directions.
+        //
+        // "default"
+        // Left/right arrow keys step between horizontal slides, up/down
+        // arrow keys step between vertical slides. Space key steps through
+        // all slides (both horizontal and vertical).
+        //
+        // "linear"
+        // Removes the up/down arrows. Left/right arrows step through all
+        // slides (both horizontal and vertical).
+        //
+        // "grid"
+        // When this is enabled, stepping left/right from a vertical stack
+        // to an adjacent vertical stack will land you at the same vertical
+        // index.
+        //
+        // Consider a deck with six slides ordered in two vertical stacks:
+        // 1.1    2.1
+        // 1.2    2.2
+        // 1.3    2.3
+        //
+        // If you're on slide 1.3 and navigate right, you will normally move
+        // from 1.3 -> 2.1. If "grid" is used, the same navigation takes you
+        // from 1.3 -> 2.3.
+        navigationMode: 'default',
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+        // Turns fragments on and off globally
+        fragments: true,
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: true,
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+        // Flags if we should show a help overlay when the question-mark
+        // key is pressed
+        help: true,
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+        // Global override for autolaying embedded media (video/audio/iframe)
+        // - null:   Media will only autoplay if data-autoplay is present
+        // - true:   All media will autoplay, regardless of individual setting
+        // - false:  No media will autoplay, regardless of individual setting
+        autoPlayMedia: null,
+        // Global override for preloading lazy-loaded iframes
+        // - null:   Iframes with data-src AND data-preload will be loaded when within
+        //           the viewDistance, iframes with only data-src will be loaded when visible
+        // - true:   All iframes with data-src will be loaded when within the viewDistance
+        // - false:  All iframes with data-src will be loaded only when visible
+        preloadIframes: null,
+        // Can be used to globally disable auto-animation
+        autoAnimate: true,
+        // Optionally provide a custom element matcher that will be
+        // used to dictate which elements we can animate between.
+        autoAnimateMatcher: null,
+        // Default settings for our auto-animate transitions, can be
+        // overridden per-slide or per-element via data arguments
+        autoAnimateEasing: 'ease',
+        autoAnimateDuration: 1.0,
+        autoAnimateUnmatched: true,
+        // CSS properties that can be auto-animated. Position & scale
+        // is matched separately so there's no need to include styles
+        // like top/right/bottom/left, width/height or margin.
+        autoAnimateStyles: ['opacity', 'color', 'background-color', 'padding', 'font-size', 'line-height', 'letter-spacing', 'border-width', 'border-color', 'border-radius', 'outline', 'outline-offset'],
+        // Controls automatic progression to the next slide
+        // - 0:      Auto-sliding only happens if the data-autoslide HTML attribute
+        //           is present on the current slide or fragment
+        // - 1+:     All slides will progress automatically at the given interval
+        // - false:  No auto-sliding, even if data-autoslide is present
+        autoSlide: 0,
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+        // Use this method for navigation when auto-sliding (defaults to navigateNext)
+        autoSlideMethod: null,
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+        // Opens links in an iframe preview overlay
+        // Add `data-preview-link` and `data-preview-link="false"` to customize each link
+        // individually
+        previewLinks: false,
+        // Exposes the reveal.js API through window.postMessage
+        postMessage: true,
+        // Dispatches all reveal.js events to the parent window through postMessage
+        postMessageEvents: false,
+        // Focuses body when page changes visibility to ensure keyboard shortcuts work
+        focusBodyOnPageVisibilityChange: true,
+        // Transition style
+        transition: 'none', // none/fade/slide/convex/concave/zoom
+        // Transition speed
+        transitionSpeed: 'default', // default/fast/slow
+        // Transition style for full page slide backgrounds
+        backgroundTransition: 'none', // none/fade/slide/convex/concave/zoom
+        // The maximum number of pages a single slide can expand onto when printing
+        // to PDF, unlimited by default
+        pdfMaxPagesPerSlide: Number.POSITIVE_INFINITY,
+        // Prints each fragment on a separate slide
+        pdfSeparateFragments: true,
+        // Offset used to reduce the height of content within exported PDF pages.
+        // This exists to account for environment differences based on how you
+        // print to PDF. CLI printing options, like phantomjs and wkpdf, can end
+        // on precisely the total height of the document whereas in-browser
+        // printing has to end one pixel before.
+        pdfPageHeightOffset: -1,
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+        // The display mode that will be used to show slides
+        display: 'block',
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000
+      });
+      // Override SPACE to play / pause the video
+      Reveal.addKeyBinding(
+        {
+          keyCode: 32,
+          key: 'SPACE',
+          description: 'Play / pause video'
+        },
+        () => {
+          var currentVideos = Reveal.getCurrentSlide().slideBackgroundContentElement.getElementsByTagName("video");
+          if (currentVideos.length > 0) {
+            if (currentVideos[0].paused == true) currentVideos[0].play();
+            else currentVideos[0].pause();
+          } else {
+            Reveal.next();
+          }
+        }
+      );
+    </script>
+</body>
+</html>

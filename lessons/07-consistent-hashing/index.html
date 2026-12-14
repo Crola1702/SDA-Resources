@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consistent hashing: study guide</title>
+<style>
+body { font-family: system-ui, sans-serif; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; color: #1d2329; }
+a { color: #0b5cad; }
+img, video { max-width: 100%; border-radius: 6px; }
+video { width: 100%; background: #000; }
+pre { background: #f3f5f7; padding: .8rem; overflow-x: auto; border-radius: 6px; }
+code { font-size: .92em; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid #d0d7de; padding: .35rem .6rem; text-align: left; }
+.links { display: flex; gap: 1.2rem; flex-wrap: wrap; margin: .6rem 0 1.4rem; }
+</style>
+</head>
+<body>
+<p><a href="../../">SDA Resources</a></p>
+<video controls preload="metadata" src="consistent-hashing.mp4"></video>
+<div class="links"><a href="slides/">Open the slides</a> <a href="consistent-hashing.mp4" download>Download the video</a></div>
+<h1 id="consistent-hashing-study-guide">Consistent hashing: study
+guide</h1>
+<p>This guide follows the same arc as the video: the problem and its
+cost model, the naive solution that fails, the hash ring, virtual nodes,
+a real-world calculation, and the code.</p>
+<h2 id="1-the-problem-and-the-cost-model">1. The problem and the cost
+model</h2>
+<p>We have 12 keys (think of 12 blog posts, <code>post:1</code> to
+<code>post:12</code>) and 3 cache servers. Every key must live on
+exactly one server, and every client must be able to compute where a key
+lives without asking anyone.</p>
+<p>Servers join and leave all the time (scaling, crashes, maintenance).
+So the cost we care about is:</p>
+<blockquote>
+<p><strong>cost = number of keys that move when a server is added or
+removed.</strong></p>
+</blockquote>
+<p>Every key that moves is a cache miss, and every cache miss is a read
+that the database behind the cache has to answer again.</p>
+<p><img src="images/01-problem.png"
+alt="The problem: 12 keys, 3 servers, and the cost model" /></p>
+<h2 id="2-the-naive-way-hashkey--n">2. The naive way:
+<code>hash(key) % N</code></h2>
+<p>The obvious answer is to hash the key and take the remainder modulo
+the number of servers. It spreads keys well, and lookup is one line of
+code.</p>
+<p>The trouble starts when <code>N</code> changes. Going from 3 to 4
+servers changes almost every remainder. In the lesson's example,
+<strong>9 of the 12 keys move (75 percent)</strong>. This is not bad
+luck: for any hash, <code>h % 3</code> and <code>h % 4</code> agree only
+for 3 values out of every 12 (the pattern repeats every 12), so three
+quarters of all keys move.</p>
+<p><img src="images/02-modulo.png"
+alt="Modulo: 9 of 12 keys change server when N goes from 3 to 4" /></p>
+<h2 id="3-the-hash-ring">3. The hash ring</h2>
+<p>Consistent hashing changes the picture:</p>
+<ol type="1">
+<li>Draw a circle of positions (0 to 359 in the lesson; real systems use
+0 to 2^32 or more).</li>
+<li>Hash every <strong>server name</strong> onto the circle with the
+same hash function used for keys.</li>
+<li>Hash every <strong>key</strong> onto the circle.</li>
+<li><strong>Lookup rule:</strong> walk clockwise from the key; the first
+server you meet owns it. Walking past the top (359 back to 0) is
+allowed.</li>
+</ol>
+<p>Each server therefore owns the stretch of the circle <em>behind</em>
+it (counter-clockwise up to the previous server).</p>
+<p><img src="images/03-ring.png"
+alt="Lookup: each key belongs to the first server clockwise" /></p>
+<h3 id="adding-a-server">Adding a server</h3>
+<p>When server D joins at position 306, it takes over only the stretch
+between its predecessor (C at 276) and itself. Only the keys in that
+stretch move, and they all move to D. In the example, <strong>2 of 12
+keys move</strong> (compare 9 of 12 with modulo). The other ten keys
+never notice.</p>
+<p><img src="images/04-add-node.png"
+alt="Adding D: only the keys in D&#39;s stretch move" /></p>
+<h3 id="removing-a-server">Removing a server</h3>
+<p>Removal is the mirror image: when B crashes, its keys simply continue
+clockwise to the next server (A). Again only 2 keys move, and nothing
+else is reshuffled.</p>
+<p><img src="images/05-remove-node.png"
+alt="Removing B: only B&#39;s keys move, to the next server" /></p>
+<h2 id="4-virtual-nodes">4. Virtual nodes</h2>
+<p>With one point per server the stretches are uneven, so the load is
+uneven: in the example B owns 40 percent of the ring and A only 26
+percent (a gap of 14 percentage points).</p>
+<p>The fix is <strong>virtual nodes</strong>: hash each server many
+times (<code>server-A</code>, <code>server-A/1</code>,
+<code>server-A/2</code>, ...). Each server owns many small stretches
+that average out:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Virtual nodes per server</th>
+<th>Shares (A / B / C)</th>
+<th>Gap (max minus min)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>26 / 40 / 34 percent</td>
+<td>14 points</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td>38 / 27 / 34 percent</td>
+<td>11 points</td>
+</tr>
+<tr class="odd">
+<td>10</td>
+<td>35 / 33 / 32 percent</td>
+<td>3 points</td>
+</tr>
+</tbody>
+</table>
+<p>Real systems use hundreds of virtual nodes per server, and a more
+powerful server can simply be given more of them.</p>
+<p><img src="images/06-virtual-nodes.png"
+alt="More virtual nodes give a fairer load" /></p>
+<h2 id="5-real-world-resizing-a-cache-cluster">5. Real world: resizing a
+cache cluster</h2>
+<p>Simplified calculation (keys and requests spread evenly): a cache
+cluster of 10 servers grows to 11. It holds 1,000,000 hot keys, serves
+20,000 reads per second, and 98 percent of reads hit the cache.</p>
+<ul>
+<li><strong>Modulo:</strong> a key keeps its server only when
+<code>h % 10 == h % 11</code>, which happens for 10 values out of every
+110. So 10 of every 11 keys move: about <strong>909,000
+keys</strong>.</li>
+<li><strong>Ring:</strong> the new server takes only its own stretch,
+about 1 of every 11 keys: about <strong>91,000 keys</strong>.</li>
+</ul>
+<p>What the database sees, in reads per second:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Situation</th>
+<th>Database reads per second</th>
+<th>Times normal</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Before the resize</td>
+<td>400</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>Right after a modulo resize</td>
+<td>about 18,200</td>
+<td>about 46</td>
+</tr>
+<tr class="odd">
+<td>Right after a ring resize</td>
+<td>about 2,200</td>
+<td>about 5.5</td>
+</tr>
+</tbody>
+</table>
+<p>With an assumed database limit of about 5,000 reads per second, the
+modulo resize causes a stampede that can take the database down; the
+ring resize does not. In general, <strong>adding a server to a ring of N
+servers moves about 1/N of the keys</strong>.</p>
+<p><img src="images/07-database.png"
+alt="Database load after the resize" /></p>
+<h2 id="6-the-code">6. The code</h2>
+<p>A minimal <code>HashRing</code> keeps the server points in a sorted
+list and uses binary search:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> HashRing:</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>):</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.points <span class="op">=</span> []</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> add(<span class="va">self</span>, node):</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>        insort(<span class="va">self</span>.points, (h(node), node))</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> lookup(<span class="va">self</span>, key):</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>        pos <span class="op">=</span> h(key)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>        i <span class="op">=</span> bisect_left(<span class="va">self</span>.points, (pos, <span class="st">&quot;&quot;</span>))</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>        i <span class="op">%=</span> <span class="bu">len</span>(<span class="va">self</span>.points)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">self</span>.points[i][<span class="dv">1</span>]</span></code></pre></div>
+<ul>
+<li><code>add</code> hashes the server name and inserts the point in
+sorted order (<code>bisect.insort</code>).</li>
+<li><code>lookup</code> hashes the key, finds the first server point at
+or after it with <code>bisect_left</code>, and the modulo wraps an index
+past the end back to 0 (the walk past position 359).</li>
+<li><code>remove</code> (not traced in the video) is the reverse of
+<code>add</code>: <code>self.points.remove((h(node), node))</code>.</li>
+<li>Virtual nodes only change <code>add</code> and <code>remove</code>:
+insert <code>vnodes</code> points per server instead of one.</li>
+</ul>
+<p>In the video, the trace adds A, B and C, looks up <code>post:1</code>
+(position 299, past the last server at 276, so the index wraps to 0 and
+the key belongs to B), then adds D at 306 and looks up
+<code>post:1</code> again: now it belongs to D.</p>
+<p><img src="images/08-code-trace.png"
+alt="Tracing lookup: the index wraps past the last server" /></p>
+<h2 id="self-check">Self-check</h2>
+<ol type="1">
+<li>Why does <code>hash(key) % N</code> move about three quarters of the
+keys when N goes from 3 to 4? What fraction moves when N goes from 10 to
+11?</li>
+<li>State the lookup rule of a hash ring. What does "wrapping around"
+mean, and which line of the code implements it?</li>
+<li>A new server lands on the ring. Which keys move, and to which
+server?</li>
+<li>Why does a ring with one point per server give uneven load, and how
+do virtual nodes fix it?</li>
+<li>How would you give a server with twice the memory twice the
+load?</li>
+<li>In the real-world example, why does the database survive the ring
+resize but not the modulo resize? Redo the 18,200 and 2,200
+calculations.</li>
+</ol>
+
+</body>
+</html>
