@@ -17,3 +17,6 @@ Software Design and Architecture lessons, built with [Manim](https://www.manim.c
 | 05 | Introduction to distributed systems | [guide](https://crola1702.github.io/SDA-Resources/lessons/05-distributed-systems/) | [slides](https://crola1702.github.io/SDA-Resources/lessons/05-distributed-systems/slides/) |
 | 06 | Resilience and observability | [guide](https://crola1702.github.io/SDA-Resources/lessons/06-resilience-observability/) | [slides](https://crola1702.github.io/SDA-Resources/lessons/06-resilience-observability/slides/) |
 | 07 | Consistent hashing | [guide](https://crola1702.github.io/SDA-Resources/lessons/07-consistent-hashing/) | [slides](https://crola1702.github.io/SDA-Resources/lessons/07-consistent-hashing/slides/) |
+| 08 | Replication and quorums | [guide](https://crola1702.github.io/SDA-Resources/lessons/08-replication-quorums/) | [slides](https://crola1702.github.io/SDA-Resources/lessons/08-replication-quorums/slides/) |
+| 09 | Consistency and the CAP theorem | [guide](https://crola1702.github.io/SDA-Resources/lessons/09-consistency-cap/) | [slides](https://crola1702.github.io/SDA-Resources/lessons/09-consistency-cap/slides/) |
+| 10 | Consensus | [guide](https://crola1702.github.io/SDA-Resources/lessons/10-consensus/) | [slides](https://crola1702.github.io/SDA-Resources/lessons/10-consensus/slides/) |

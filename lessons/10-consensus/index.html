@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consensus: study guide</title>
+<style>
+body { font-family: system-ui, sans-serif; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; color: #1d2329; }
+a { color: #0b5cad; }
+img, video { max-width: 100%; border-radius: 6px; }
+video { width: 100%; background: #000; }
+pre { background: #f3f5f7; padding: .8rem; overflow-x: auto; border-radius: 6px; }
+code { font-size: .92em; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid #d0d7de; padding: .35rem .6rem; text-align: left; }
+.links { display: flex; gap: 1.2rem; flex-wrap: wrap; margin: .6rem 0 1.4rem; }
+</style>
+</head>
+<body>
+<p><a href="../../">SDA Resources</a></p>
+<video controls preload="metadata" src="consensus.mp4"></video>
+<div class="links"><a href="slides/">Open the slides</a> <a href="consensus.mp4" download>Download the video</a></div>
+<h1 id="consensus-study-guide">Consensus: study guide</h1>
+<p>The guide follows the arc of the video: split brain and its cost
+model, what consensus is, why majorities work, Raft (roles, terms,
+randomized timeouts, voting in code, log replication), ZooKeeper as a
+coordination service with a lock recipe, fencing tokens, and Byzantine
+faults.</p>
+<h2 id="1-the-problem-and-the-cost-model">1. The problem and the cost
+model</h2>
+<p>The replication lesson promoted a follower when the leader stopped
+answering. Suppose the leader freezes for 15 s (a long garbage
+collection pause). After a 10 s timeout the followers promote F1. Then
+the old leader wakes up, does not know it was replaced, and keeps
+accepting writes. Two nodes accept writes: <strong>split brain</strong>,
+and data on one side is lost or corrupted.</p>
+<blockquote>
+<p><strong>cost = moments when two nodes both believe they are in
+charge.</strong> We want zero.</p>
+</blockquote>
+<p><img src="images/01-problem.png"
+alt="Split brain: two leaders" /></p>
+<h2 id="2-what-consensus-is">2. What consensus is</h2>
+<p>Several nodes propose values and must agree on one:</p>
+<ul>
+<li><strong>Agreement:</strong> every node decides the same value.</li>
+<li><strong>Integrity:</strong> a node decides once; the decision is
+final.</li>
+<li><strong>Termination:</strong> every node that keeps running
+eventually decides.</li>
+</ul>
+<p>Many problems are consensus in disguise: leader election, locks,
+unique names, atomic commit. Known algorithms: Paxos (the first
+practical one), Raft (designed to be understandable), Zab (ZooKeeper),
+Viewstamped Replication.</p>
+<p><img src="images/02-what.png"
+alt="Consensus: agree on one value, for good" /></p>
+<h2 id="3-majorities-always-overlap">3. Majorities always overlap</h2>
+<p>Consensus decides by majority. With 5 nodes a majority is 3, and any
+two majorities share at least one node (3 + 3 &gt; 5; the source checks
+every pair). That shared node will not vote for two different outcomes,
+so two different decisions are impossible. It is the quorum rule from
+the replication lesson.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Nodes</th>
+<th>Majority</th>
+<th>Crashes survived</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>3</td>
+<td>2</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>5</td>
+<td>3</td>
+<td>2</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>4</td>
+<td>3</td>
+</tr>
+</tbody>
+</table>
+<p>A cluster of n nodes survives (n - 1) / 2 crashes, which is why
+clusters have an odd size: 4 nodes survive only 1 crash, like 3.</p>
+<p><img src="images/03-majority.png"
+alt="Two majorities of five share a node" /></p>
+<h2 id="4-raft-roles-terms-elections">4. Raft: roles, terms,
+elections</h2>
+<ul>
+<li><strong>Follower:</strong> listens to the leader's heartbeats.</li>
+<li><strong>Candidate:</strong> a follower that heard nothing before its
+timeout; it asks for votes.</li>
+<li><strong>Leader:</strong> a candidate with votes from a majority; it
+sends heartbeats and the log.</li>
+</ul>
+<p>Time is split into <strong>terms</strong> (1, 2, 3, ...), numbers
+that only grow. Each election starts a new term, and each node votes at
+most once per term, so a term never has two leaders.</p>
+<p><strong>Randomized timeouts.</strong> In the example S1, leader of
+term 1, crashes. The followers' timeouts are random between 150 and 300
+ms (S2 260, S3 170, S4 230, S5 290). S3 wakes first, starts term 2,
+votes for itself and asks the others. Randomness makes it unlikely that
+two candidates split the votes.</p>
+<p><img src="images/04-timeouts.png"
+alt="Randomized election timeouts" /></p>
+<h2 id="5-voting-in-code">5. Voting in code</h2>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> request_vote(node, term, candidate):</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> term <span class="op">&lt;</span> node[<span class="st">&quot;term&quot;</span>]:</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">False</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> term <span class="op">&gt;</span> node[<span class="st">&quot;term&quot;</span>]:</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>        node[<span class="st">&quot;term&quot;</span>], node[<span class="st">&quot;voted&quot;</span>] <span class="op">=</span> term, <span class="va">None</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> node[<span class="st">&quot;voted&quot;</span>] <span class="kw">in</span> (<span class="va">None</span>, candidate):</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>        node[<span class="st">&quot;voted&quot;</span>] <span class="op">=</span> candidate</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">True</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="va">False</span></span></code></pre></div>
+<table>
+<thead>
+<tr class="header">
+<th>Request</th>
+<th>Answer</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>S2 asked by S3, term 2</td>
+<td>yes</td>
+<td>newer term: S2 moves to term 2 and votes</td>
+</tr>
+<tr class="even">
+<td>S4 asked by S3, term 2</td>
+<td>yes</td>
+<td>same</td>
+</tr>
+<tr class="odd">
+<td>S5 asked by S3, term 2</td>
+<td>yes</td>
+<td>S3 now has 4 of 5 votes (with its own): leader of term 2</td>
+</tr>
+<tr class="even">
+<td>S4 asked by S5, term 2</td>
+<td>no</td>
+<td>S4 already voted in term 2</td>
+</tr>
+<tr class="odd">
+<td>S2 asked by old S1, term 1</td>
+<td>no</td>
+<td>older term: rejected at the first check</td>
+</tr>
+</tbody>
+</table>
+<p>The first check is how terms fence off the old leader: every Raft
+message carries its term, and anything from an older term is rejected,
+so the frozen leader from section 1 cannot do damage. This is
+simplified: real Raft also refuses a candidate whose log is behind the
+voter's log.</p>
+<p><img src="images/05-vote-code.png"
+alt="Voting traced: once per term" /></p>
+<h2 id="6-log-replication">6. Log replication</h2>
+<p>Every write becomes a log entry. The leader S3 appends entry 3
+(<code>x = 5</code>) and sends it to the followers. S2 and S4 store it;
+S5 is slow and S1 is down. The entry is on 3 of 5 nodes, a majority, so
+it is <strong>committed</strong> and the client gets its answer. Any
+future leader needs votes from a majority, which includes a node holding
+entry 3; together with the log check in the vote, a committed entry is
+never lost. S5 and S1 catch up later.</p>
+<p><img src="images/06-log.png"
+alt="Entry 3 committed on a majority" /></p>
+<h2 id="7-zookeeper-consensus-as-a-service">7. ZooKeeper: consensus as a
+service</h2>
+<p>Writing a correct consensus algorithm is hard, so most teams use a
+coordination service. ZooKeeper runs on 3 or 5 nodes and uses Zab
+internally; etcd (used by Kubernetes) uses Raft. ZooKeeper offers:</p>
+<ul>
+<li>a small replicated tree of <strong>znodes</strong>, every change
+agreed by consensus;</li>
+<li><strong>ephemeral</strong> znodes, deleted when the session of the
+client that created them dies;</li>
+<li><strong>sequential</strong> znodes with increasing numbers, and
+<strong>watches</strong> that notify on changes.</li>
+</ul>
+<p>Kafka (before KRaft) and HBase built leader election, locks and
+configuration on these pieces.</p>
+<p><strong>Lock recipe.</strong> Each client creates an ephemeral
+sequential node under <code>/lock</code> (n-0000000007 for c1, ...08 for
+c2, ...09 for c3). The smallest number holds the lock; every other
+client watches the node just before its own, forming a fair queue. If c1
+crashes, its session ends, its node disappears, c2's watch fires and c2
+holds the lock.</p>
+<p><img src="images/07-zk-lock.png" alt="A lock with ZooKeeper" /></p>
+<h2 id="8-fencing-tokens">8. Fencing tokens</h2>
+<p>A lock holder can freeze like the old leader and wake after its lock
+expired. c1 got the lock with token 7, froze, and lost its session; c2
+got the lock with token 8 and wrote to the storage with it. When c1
+wakes and writes with token 7, the storage has already seen 8 and
+rejects it. A lock alone cannot stop a client that does not know it lost
+the lock: <strong>the resource must check the token</strong>.
+ZooKeeper's sequence numbers (or its transaction id) serve as
+tokens.</p>
+<p><img src="images/08-fencing.png"
+alt="Fencing tokens: token 7 rejected after 8" /></p>
+<h2 id="9-byzantine-faults">9. Byzantine faults</h2>
+<p>So far nodes could crash or be slow, but never lie. A
+<strong>Byzantine</strong> fault is a node that sends wrong or
+conflicting messages: a bug, corrupted memory, or an attacker.</p>
+<ul>
+<li>Crash faults: 2f + 1 nodes survive f faults (3 nodes for 1).</li>
+<li>Byzantine faults: 3f + 1 nodes (4 nodes for 1), plus more messages
+per decision.</li>
+</ul>
+<p>Inside one company's data center all nodes run our code on our
+machines, so Raft, Zab and Paxos assume nobody lies. Byzantine tolerance
+is used where parties distrust each other (blockchains) or a flipped bit
+is fatal (aircraft). Ordinary systems use cheaper defenses: checksums,
+input validation and authentication.</p>
+<p><img src="images/09-byzantine.png"
+alt="Byzantine faults need 3f + 1 nodes" /></p>
+<h2 id="self-check">Self-check</h2>
+<ol type="1">
+<li>Describe split brain in the frozen leader example. Why does a longer
+timeout not fix it?</li>
+<li>Why must any two majorities of 5 nodes share a node? How many
+crashes do 3, 4, 5 and 6 nodes survive?</li>
+<li>Why are election timeouts random?</li>
+<li>Walk through <code>request_vote</code> for: a request with an older
+term; a newer term; the same term after voting for someone else.</li>
+<li>Entry 3 is on S2, S3 and S4. Why can S5 not become leader without
+it, once the log check is in place?</li>
+<li>Explain the ZooKeeper lock recipe. Why watch the previous node and
+not the lock holder?</li>
+<li>Why does a lock need a fencing token, and who checks it?</li>
+<li>How many nodes do you need to survive two Byzantine nodes? Why do
+most databases not bother?</li>
+</ol>
+
+</body>
+</html>

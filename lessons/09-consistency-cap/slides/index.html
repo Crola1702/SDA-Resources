@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Manim Slides</title>
+<link href="consistency-cap_assets/reveal.css" rel="stylesheet"/>
+<link href="consistency-cap_assets/black.css" rel="stylesheet"/>
+<!-- Theme used for syntax highlighting of code -->
+<!-- <link rel="stylesheet" href="lib/css/zenburn.css"> -->
+<link href="consistency-cap_assets/zenburn.css" rel="stylesheet"/>
+<!-- <link rel="stylesheet" href="index.css"> -->
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/f832604d144338d2.mp4" data-background-video-muted="">
+<aside class="notes" data-markdown="">Welcome. This lesson is about consistency: what replicas promise, and what a broken network takes away.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/7cdd2704a0cd20e6.mp4">
+<aside class="notes" data-markdown="">A concert sells tickets online. Its inventory has three replicas: two in Europe and one in the United States.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/88c9d02d41318fa5.mp4">
+<aside class="notes" data-markdown="">Only 1 ticket is left.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/bd29e2b076684b6b.mp4">
+<aside class="notes" data-markdown="">Then the link across the ocean fails. Both regions are up, but they cannot talk to each other.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/5324339dc7e48404.mp4">
+<aside class="notes" data-markdown="">At that moment, Lea in Europe and Max in the United States both try to buy it.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/5585a0ec37a4b0db.mp4">
+<aside class="notes" data-markdown="">Whatever we do has a cost. Either we risk a wrong answer, like selling the ticket twice, or we refuse a request.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/779b885d44fec06e.mp4">
+<aside class="notes" data-markdown="">This lesson gives names to both sides of that choice.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/da383e0fe5b02d9a.mp4">
+<aside class="notes" data-markdown="">Ask the room: Before we name anything: what should the US replica answer Max?
+
+The strongest promise is called linearizability. The system behaves as if there were only one copy of the data.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/aa5583a47d2c2cbf.mp4">
+<aside class="notes" data-markdown="">Alice writes x equal 1. A write takes time, so it is a bar from start to end.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/3cf6e7061e43c2ba.mp4">
+<aside class="notes" data-markdown="">While the write is still running, Bob reads and already gets 1. That is allowed.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/bf859c581713db48.mp4">
+<aside class="notes" data-markdown="">Carol starts her read after Bob's read has finished, and she gets 0, the old value.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/448599c3ab70d1ad.mp4">
+<aside class="notes" data-markdown="">That breaks linearizability. Once any read has returned the new value, every later read must return it too.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/2bc1dfb8e8752c37.mp4">
+<aside class="notes" data-markdown="">Carol's read went to a replica that was behind. With one copy, that could never happen.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/be17b011d7957019.mp4">
+<aside class="notes" data-markdown="">Where do we need it? Anywhere two clients race for something that must exist only once.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/6a9bfe46020545ae.mp4">
+<aside class="notes" data-markdown="">The price is coordination. Each operation must reach a majority of replicas, so it is slower, and it stops without one.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/e609080cdc2d96e1.mp4">
+<aside class="notes" data-markdown="">At the other end is eventual consistency. Think of the like counter under a post.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/9b341275683e98c9.mp4">
+<aside class="notes" data-markdown="">Replica A says 120 likes, replica B says 118. Two likes have not reached B yet.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/517c3e2f0429673f.mp4">
+<aside class="notes" data-markdown="">If writes stop for a moment, the updates arrive and both replicas converge on the same value.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/b63ed31a9e23e72e.mp4">
+<aside class="notes" data-markdown="">That is the whole promise: replicas end up equal if writes stop. It says nothing about when.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/538516fe41679243.mp4">
+<aside class="notes" data-markdown="">In exchange, every replica answers at once from its own data. For likes, views and feeds, that is a great deal.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/00b4c2fa9fdb7956.mp4">
+<aside class="notes" data-markdown="">Between those two ends sits a guarantee about cause and effect. Here is a chat about the concert.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/cc22d4d0f0eff2ea.mp4">
+<aside class="notes" data-markdown="">Ben's answer was written after he read Ana's question. The answer depends on the question.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/83b4746465374bad.mp4">
+<aside class="notes" data-markdown="">If the two travel through different replicas, Carla can see the answer before the question.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/1a80cba204637cd1.mp4">
+<aside class="notes" data-markdown="">Causal consistency forbids that. If one write depends on another, every reader sees them in that order.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/221656b014849937.mp4">
+<aside class="notes" data-markdown="">Unrelated writes may still appear in any order. That makes causal much cheaper than linearizable.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/eede645f64350618.mp4">
+<aside class="notes" data-markdown="">Between these two ends there is a ladder of guarantees.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/c7858ae3121183ea.mp4">
+<aside class="notes" data-markdown="">At the top, linearizable: one copy, always the latest value.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/d5c77767a6854186.mp4">
+<aside class="notes" data-markdown="">Causal: nobody sees an effect before its cause, like an answer before its question.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/64ed8107a4d6a4fd.mp4">
+<aside class="notes" data-markdown="">Read your writes and monotonic reads, from the last lesson: guarantees per user.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/67b15e29f4486c51.mp4">
+<aside class="notes" data-markdown="">And eventual at the bottom. The higher the step, the more coordination, and the more latency.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/197e2ac87b96378f.mp4">
+<aside class="notes" data-markdown="">Now the famous one. The CAP theorem talks about three properties.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/4dd70e8ecfac1fcc.mp4">
+<aside class="notes" data-markdown="">C is consistency, which here means linearizability.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/fe758041abc01ede.mp4">
+<aside class="notes" data-markdown="">A is availability: every request that reaches a working node gets an answer.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/0a231d811f44034f.mp4">
+<aside class="notes" data-markdown="">P is partition tolerance: the system keeps working when the network splits it in two.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/30120cee6ebf1984.mp4">
+<aside class="notes" data-markdown="">It is often told as: pick any two of the three. That slogan is misleading.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/78c9e1462a9cbd83.mp4">
+<aside class="notes" data-markdown="">Partitions are not something we choose. Cables are cut and switches fail, whether we like it or not.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/59000d44acb279c0.mp4">
+<aside class="notes" data-markdown="">While a partition lasts, each request gets a consistent answer or an answer, not both.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/f629e91f3de9b190.mp4">
+<aside class="notes" data-markdown="">Kleppmann adds that CAP is narrow. It covers one guarantee and one fault, and it says nothing about latency.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/8c03c636f4f0983d.mp4">
+<aside class="notes" data-markdown="">Back to our last ticket. Here is the buy handler that runs on every replica. A quorum is 2 of 3.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/7613bedefddea583.mp4">
+<aside class="notes" data-markdown="">During the partition, Europe reaches 2 replicas, a majority. The US side reaches only itself.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/ea5ce62965379a58.mp4">
+<aside class="notes" data-markdown="">In AP mode, every replica answers. Europe sees one ticket and sells it to Lea.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/dec44afe43740fa2.mp4">
+<aside class="notes" data-markdown="">The US replica also sees one ticket, its own copy, and sells it to Max.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/46e1cb7beca70859.mp4">
+<aside class="notes" data-markdown="">Both got an answer. But one ticket was sold twice: oversold by 1. Someone must fix it later.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/c68a370894e51bd1.mp4">
+<aside class="notes" data-markdown="">In CP mode, Europe has a quorum, so it can still sell the ticket to Lea.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/abd764cdb65910af.mp4">
+<aside class="notes" data-markdown="">The US side has no quorum, so it refuses: try again later. Max gets an error instead of a wrong answer.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/5788e8f4a4ca19e0.mp4">
+<aside class="notes" data-markdown="">Same code, one setting. AP stays available and risks wrong answers; CP stays correct and refuses the minority side.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/11fea0b999a35df4.mp4">
+<aside class="notes" data-markdown="">Ask the room: For concert tickets, which mode would you pick, and what would you show Max?
+
+Back to AP mode. What happens when the cable is repaired and the network heals?</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/2b21967f60c52a29.mp4">
+<aside class="notes" data-markdown="">The replicas exchange what they did while apart. Both stocks agree at zero, so nothing looks wrong yet.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/382dfb4d903644d7.mp4">
+<aside class="notes" data-markdown="">But the history shows two sales for 1 ticket. The conflict hides in the log of sales, not in the counter.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/b6e3502119a329cd.mp4">
+<aside class="notes" data-markdown="">Someone must detect the double sale, decide which sale wins, and compensate the other buyer.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/ef8a1924b232233f.mp4">
+<aside class="notes" data-markdown="">Max gets a refund and an apology. Airlines do exactly this when they overbook a flight.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/cceb56160e70ded8.mp4">
+<aside class="notes" data-markdown="">So AP does not remove the cost. It moves it: from an error today to a repair process tomorrow.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/337d9e89615aa101.mp4">
+<aside class="notes" data-markdown="">Partitions are rare. Most of the time the network works. PACELC, from Daniel Abadi, covers that case too.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/df10106dcddf5907.mp4">
+<aside class="notes" data-markdown="">If there is a Partition, choose Availability or Consistency. Else, choose Latency or Consistency.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/eceb1dd33571c570.mp4">
+<aside class="notes" data-markdown="">For Max in the US, a local read takes 2 milliseconds. A consistent read must reach the majority in Europe: 80.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/8beddab26dd3c9c9.mp4">
+<aside class="notes" data-markdown="">That is 40 times slower, on every read, even on a perfect day.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/b40f4bdfe4c1afa9.mp4">
+<aside class="notes" data-markdown="">Dynamo-style stores like Cassandra lean towards availability and latency. Google's Spanner pays for consistency.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/3a7d210fdaa26ab7.mp4">
+<aside class="notes" data-markdown="">We rarely choose once for a whole system. We choose per kind of data.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/269cd443a7a2b0c4.mp4">
+<aside class="notes" data-markdown="">Ticket stock must never be sold twice, so it is linearizable, and refuses during a partition.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/3c681dbfa88aeaf5.mp4">
+<aside class="notes" data-markdown="">The same goes for payments, unique usernames and locks.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/9e2e30efe03dd364.mp4">
+<aside class="notes" data-markdown="">A shopping cart can stay available and merge both versions later. Amazon built Dynamo for exactly that.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/37aef44a394e26b9.mp4">
+<aside class="notes" data-markdown="">Likes, view counts and feeds are fine with eventual consistency.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/fb38651b5d3db32b.mp4">
+<aside class="notes" data-markdown="">For each piece of data, compare two costs: a wrong answer, and a refused request. Pick the cheaper failure.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/e27dd373621d1b19.mp4">
+<aside class="notes" data-markdown="">Let us summarize what we learned.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/dabc24c4618df05c.mp4">
+<aside class="notes" data-markdown="">First, linearizable replicas behave like one copy: every read sees the latest write.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/67a2969b25da0a96.mp4">
+<aside class="notes" data-markdown="">Second, eventual consistency only promises that replicas agree once writes stop.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/7005531b48398489.mp4">
+<aside class="notes" data-markdown="">Third, partitions are not optional. While one lasts, each request gets a consistent answer or an answer, not both.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/843f0fce382a905e.mp4">
+<aside class="notes" data-markdown="">Fourth, PACELC adds that even without a partition, stronger consistency costs latency.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="consistency-cap_assets/8e596201f235664a.mp4">
+<aside class="notes" data-markdown="">That is all for this lesson. Write down one question and bring it to the next session.
+
+Prompts if the room is quiet: Which data in your system must be linearizable, and which can be eventually consistent? During a partition, would your product rather refuse a request or risk a wrong answer? Where would an oversold item hurt more than a short error message?</aside>
+</section>
+</div>
+</div>
+<script src="consistency-cap_assets/reveal.js"></script>
+<script src="consistency-cap_assets/notes.js"></script>
+<!-- To include plugins, see: https://revealjs.com/plugins/ -->
+<script src="consistency-cap_assets/markdown.js"></script>
+<!-- <script src="index.js"></script> -->
+<script>
+      Reveal.initialize({
+        /// The list of RevealJS plugins.
+        plugins: [ RevealMarkdown, RevealNotes ],
+        // The "normal" size of the presentation, aspect ratio will
+        // be preserved when the presentation is scaled to fit different
+        // resolutions. Can be specified using percentage units.
+        width: '100%',
+        height: '100%',
+        // Factor of the display size that should remain empty around
+        // the content
+        margin: 0.04,
+        // Bounds for smallest/largest possible scale to apply to content
+        minScale: 0.2,
+        maxScale: 2.0,
+        // Display presentation control arrows
+        controls: false,
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: true,
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'bottom-right',
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+        // Display a presentation progress bar
+        progress: false,
+        // Display the page number of the current slide
+        // - true:    Show slide number
+        // - false:   Hide slide number
+        //
+        // Can optionally be set as a string that specifies the number formatting:
+        // - "h.v":   Horizontal . vertical slide number (default)
+        // - "h/v":   Horizontal / vertical slide number
+        // - "c":   Flattened slide number
+        // - "c/t":   Flattened slide number / total slides
+        //
+        // Alternatively, you can provide a function that returns the slide
+        // number for the current slide. The function should take in a slide
+        // object and return an array with one string [slideNumber] or
+        // three strings [n1,delimiter,n2]. See #formatSlideNumber().
+        slideNumber: false,
+        // Can be used to limit the contexts in which the slide number appears
+        // - "all":      Always show the slide number
+        // - "print":    Only when printing to PDF
+        // - "speaker":  Only in the speaker view
+        showSlideNumber: 'all',
+        // Use 1 based indexing for # links to match slide number (default is zero
+        // based)
+        hashOneBasedIndex: false,
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: false,
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: false,
+        // Enable support for jump-to-slide navigation shortcuts
+        jumpToSlide: true,
+        // Push each slide change to the browser history.  Implies `hash: true`
+        history: false,
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+        // Optional function that blocks keyboard events when retuning false
+        //
+        // If you set this to 'focused', we will only capture keyboard events
+        // for embedded decks when they are in focus
+        keyboardCondition: null,
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+        // Enable the slide overview mode
+        overview: true,
+        // Vertical centering of slides
+        center: true,
+        // Enables touch navigation on devices with touch input
+        touch: true,
+        // Loop the presentation
+        loop: false,
+        // Change the presentation direction to be RTL
+        rtl: false,
+        // Changes the behavior of our navigation directions.
+        //
+        // "default"
+        // Left/right arrow keys step between horizontal slides, up/down
+        // arrow keys step between vertical slides. Space key steps through
+        // all slides (both horizontal and vertical).
+        //
+        // "linear"
+        // Removes the up/down arrows. Left/right arrows step through all
+        // slides (both horizontal and vertical).
+        //
+        // "grid"
+        // When this is enabled, stepping left/right from a vertical stack
+        // to an adjacent vertical stack will land you at the same vertical
+        // index.
+        //
+        // Consider a deck with six slides ordered in two vertical stacks:
+        // 1.1    2.1
+        // 1.2    2.2
+        // 1.3    2.3
+        //
+        // If you're on slide 1.3 and navigate right, you will normally move
+        // from 1.3 -> 2.1. If "grid" is used, the same navigation takes you
+        // from 1.3 -> 2.3.
+        navigationMode: 'default',
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+        // Turns fragments on and off globally
+        fragments: true,
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: true,
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+        // Flags if we should show a help overlay when the question-mark
+        // key is pressed
+        help: true,
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+        // Global override for autolaying embedded media (video/audio/iframe)
+        // - null:   Media will only autoplay if data-autoplay is present
+        // - true:   All media will autoplay, regardless of individual setting
+        // - false:  No media will autoplay, regardless of individual setting
+        autoPlayMedia: null,
+        // Global override for preloading lazy-loaded iframes
+        // - null:   Iframes with data-src AND data-preload will be loaded when within
+        //           the viewDistance, iframes with only data-src will be loaded when visible
+        // - true:   All iframes with data-src will be loaded when within the viewDistance
+        // - false:  All iframes with data-src will be loaded only when visible
+        preloadIframes: null,
+        // Can be used to globally disable auto-animation
+        autoAnimate: true,
+        // Optionally provide a custom element matcher that will be
+        // used to dictate which elements we can animate between.
+        autoAnimateMatcher: null,
+        // Default settings for our auto-animate transitions, can be
+        // overridden per-slide or per-element via data arguments
+        autoAnimateEasing: 'ease',
+        autoAnimateDuration: 1.0,
+        autoAnimateUnmatched: true,
+        // CSS properties that can be auto-animated. Position & scale
+        // is matched separately so there's no need to include styles
+        // like top/right/bottom/left, width/height or margin.
+        autoAnimateStyles: ['opacity', 'color', 'background-color', 'padding', 'font-size', 'line-height', 'letter-spacing', 'border-width', 'border-color', 'border-radius', 'outline', 'outline-offset'],
+        // Controls automatic progression to the next slide
+        // - 0:      Auto-sliding only happens if the data-autoslide HTML attribute
+        //           is present on the current slide or fragment
+        // - 1+:     All slides will progress automatically at the given interval
+        // - false:  No auto-sliding, even if data-autoslide is present
+        autoSlide: 0,
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+        // Use this method for navigation when auto-sliding (defaults to navigateNext)
+        autoSlideMethod: null,
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+        // Opens links in an iframe preview overlay
+        // Add `data-preview-link` and `data-preview-link="false"` to customize each link
+        // individually
+        previewLinks: false,
+        // Exposes the reveal.js API through window.postMessage
+        postMessage: true,
+        // Dispatches all reveal.js events to the parent window through postMessage
+        postMessageEvents: false,
+        // Focuses body when page changes visibility to ensure keyboard shortcuts work
+        focusBodyOnPageVisibilityChange: true,
+        // Transition style
+        transition: 'none', // none/fade/slide/convex/concave/zoom
+        // Transition speed
+        transitionSpeed: 'default', // default/fast/slow
+        // Transition style for full page slide backgrounds
+        backgroundTransition: 'none', // none/fade/slide/convex/concave/zoom
+        // The maximum number of pages a single slide can expand onto when printing
+        // to PDF, unlimited by default
+        pdfMaxPagesPerSlide: Number.POSITIVE_INFINITY,
+        // Prints each fragment on a separate slide
+        pdfSeparateFragments: true,
+        // Offset used to reduce the height of content within exported PDF pages.
+        // This exists to account for environment differences based on how you
+        // print to PDF. CLI printing options, like phantomjs and wkpdf, can end
+        // on precisely the total height of the document whereas in-browser
+        // printing has to end one pixel before.
+        pdfPageHeightOffset: -1,
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+        // The display mode that will be used to show slides
+        display: 'block',
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000
+      });
+      // Override SPACE to play / pause the video
+      Reveal.addKeyBinding(
+        {
+          keyCode: 32,
+          key: 'SPACE',
+          description: 'Play / pause video'
+        },
+        () => {
+          var currentVideos = Reveal.getCurrentSlide().slideBackgroundContentElement.getElementsByTagName("video");
+          if (currentVideos.length > 0) {
+            if (currentVideos[0].paused == true) currentVideos[0].play();
+            else currentVideos[0].pause();
+          } else {
+            Reveal.next();
+          }
+        }
+      );
+    </script>
+</body>
+</html>

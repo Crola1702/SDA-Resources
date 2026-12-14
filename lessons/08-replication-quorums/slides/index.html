@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Manim Slides</title>
+<link href="replication-quorums_assets/reveal.css" rel="stylesheet"/>
+<link href="replication-quorums_assets/black.css" rel="stylesheet"/>
+<!-- Theme used for syntax highlighting of code -->
+<!-- <link rel="stylesheet" href="lib/css/zenburn.css"> -->
+<link href="replication-quorums_assets/zenburn.css" rel="stylesheet"/>
+<!-- <link rel="stylesheet" href="index.css"> -->
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/fa079a3b779f5516.mp4" data-background-video-muted="">
+<aside class="notes" data-markdown="">Welcome. This lesson is about replication: keeping a copy of the same data on several machines.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/554cd6b3bbfe6708.mp4">
+<aside class="notes" data-markdown="">Our shop keeps every order in one database, on one machine.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/3a9f1816a8ab1d0c.mp4">
+<aside class="notes" data-markdown="">One night the disk fails. Every checkout fails with it until somebody restores a backup.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/b4afab76a8093e7c.mp4">
+<aside class="notes" data-markdown="">And the orders written since the last backup are gone for good.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/07ac749f6122a43d.mp4">
+<aside class="notes" data-markdown="">Our cost model: writes we lose, plus requests that fail or read stale data, when a node dies.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/4ed1a7dc65ba1dce.mp4">
+<aside class="notes" data-markdown="">Replication means keeping a copy of the same data on several machines, called replicas.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/f62cbbb4fce0a7dc.mp4">
+<aside class="notes" data-markdown="">It buys three things. Availability: the system keeps working when one machine dies.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/b7b3db539ee5c042.mp4">
+<aside class="notes" data-markdown="">Latency: a copy can sit close to the users, in their own region.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/0a4d7300329aa4fa.mp4">
+<aside class="notes" data-markdown="">And read throughput: more machines can answer more reads.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/aca8a6de07e02c54.mp4">
+<aside class="notes" data-markdown="">Copying data once is easy. The hard part is keeping every copy in step while the data keeps changing.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/33c7b485a96e2eca.mp4">
+<aside class="notes" data-markdown="">The most common design has one leader. Every write goes to the leader.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/1c45f2596111a4b1.mp4">
+<aside class="notes" data-markdown="">The leader writes it locally, then sends the change to the followers through a replication log.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/fe42deae5fc46a59.mp4">
+<aside class="notes" data-markdown="">Each follower applies the changes in the same order, so it ends up with the same data.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/37f7a5b7297a583c.mp4">
+<aside class="notes" data-markdown="">Reads can go to any replica. That is how we scale reads: add followers.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/bbb24273b1a2a208.mp4">
+<aside class="notes" data-markdown="">PostgreSQL, MySQL, MongoDB and Kafka all offer this leader and follower design.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/a5d230811521c04a.mp4">
+<aside class="notes" data-markdown="">When does the leader tell the client that the write is done? There are two answers.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/0cba544ea9569bd0.mp4">
+<aside class="notes" data-markdown="">Synchronous: the leader waits until a follower confirms. With a follower in another region, that is 42 milliseconds.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/86fa25ff9f14f1b1.mp4">
+<aside class="notes" data-markdown="">Asynchronous: the leader answers after its own write, in 2 milliseconds. Followers catch up later.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/8ea2943361af1690.mp4">
+<aside class="notes" data-markdown="">Async is 21 times faster here, but there is a price.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/7610d85a504fd106.mp4">
+<aside class="notes" data-markdown="">If the leader dies before the change reaches a follower, a write the client saw as done is lost.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/d35020dfa250554d.mp4">
+<aside class="notes" data-markdown="">Sync has the opposite problem: if the follower is down, every write blocks.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/72ec300c0bde3503.mp4">
+<aside class="notes" data-markdown="">Most systems choose a middle way: one follower is synchronous and the rest are asynchronous.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/da673202b44cc3a3.mp4">
+<aside class="notes" data-markdown="">Ask the room: Which of your writes must never be lost, and which could you afford to lose?
+
+Asynchronous followers are always a little behind the leader. That delay is replication lag.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/9bdafaa052138de1.mp4">
+<aside class="notes" data-markdown="">Ana posts a comment. The write goes to the leader.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/17b2fd620e170690.mp4">
+<aside class="notes" data-markdown="">The follower will apply it 0.8 seconds later.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/b856f219c9df76f1.mp4">
+<aside class="notes" data-markdown="">At 0.3 seconds she reloads the page, and the read goes to the follower.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/0238561791b73816.mp4">
+<aside class="notes" data-markdown="">Her comment is not there yet. For her, the write looks lost.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/ef2a83df01d74e7b.mp4">
+<aside class="notes" data-markdown="">Normally the lag is below a second, but under load or a network problem it can grow to minutes.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/4085a719b0186b9c.mp4">
+<aside class="notes" data-markdown="">Two simple guarantees fix the worst cases.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/f82b9da5513f9f8a.mp4">
+<aside class="notes" data-markdown="">Read your own writes: what the user just changed is read from the leader, say for one minute.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/3beb8e03abf08f17.mp4">
+<aside class="notes" data-markdown="">Monotonic reads: send each user to the same replica, so a later read never shows older data.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/0350e7d7c60aa50c.mp4">
+<aside class="notes" data-markdown="">The book by Kleppmann calls these consistency guarantees. The next lesson looks at them in depth.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/26c0d5bb8d4366b0.mp4">
+<aside class="notes" data-markdown="">What happens when the leader itself dies? One follower must take its place. That is failover.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/e1add58d4b36b513.mp4">
+<aside class="notes" data-markdown="">The others notice the leader stopped answering, usually with a timeout.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/4c07add5bd9b63c0.mp4">
+<aside class="notes" data-markdown="">They pick the most up to date follower and promote it. Clients now send writes there.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/410dc172e41b998f.mp4">
+<aside class="notes" data-markdown="">Failover sounds simple, but it hides three traps. Writes the old leader never shipped are lost.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/3f626cc713457326.mp4">
+<aside class="notes" data-markdown="">The timeout is hard to pick. Too short gives needless failovers, too long gives a long outage.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/cab3c6079d587724.mp4">
+<aside class="notes" data-markdown="">And if the old leader comes back still believing it leads, we have two leaders: split brain.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/ffa84c3efe9a79e6.mp4">
+<aside class="notes" data-markdown="">Avoiding split brain needs consensus, the topic of a later lesson.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/840d9cd0054c8590.mp4">
+<aside class="notes" data-markdown="">With users on two continents, one leader means slow writes for half of them.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/2a6290dfd49a5fe8.mp4">
+<aside class="notes" data-markdown="">Multi-leader replication puts a leader in each region. Each takes local writes and replicates to the other.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/79bc740e3ab95fa3.mp4">
+<aside class="notes" data-markdown="">Now Eva in Europe and Sam in the US rename the same document at the same moment.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/26c7056715707c39.mp4">
+<aside class="notes" data-markdown="">Both writes succeed locally. When they replicate, each region finds a different title. That is a conflict.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/dcdcf355f16fdd70.mp4">
+<aside class="notes" data-markdown="">Every multi-leader system needs a rule for conflicts.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/24aae8eface62344.mp4">
+<aside class="notes" data-markdown="">Last write wins keeps the write with the newest timestamp. Simple, but the other write is silently lost.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/ae5a91313bfa8f91.mp4">
+<aside class="notes" data-markdown="">The other option keeps both versions and merges them, in code or by asking the user.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/a9139867c46cc7c4.mp4">
+<aside class="notes" data-markdown="">The best conflict is the one that never happens: send all writes for one record to the same leader.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/cd5515ced2b1562e.mp4">
+<aside class="notes" data-markdown="">Some databases drop the leader altogether. Amazon's Dynamo made the idea famous, and Cassandra follows it.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/5a6b4bbc81dc5ddf.mp4">
+<aside class="notes" data-markdown="">The client sends each write to all three replicas at once.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/c0eb7c90b8c0a78e.mp4">
+<aside class="notes" data-markdown="">Replica C is down, so only A and B store the new version.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/9d5c2f84c8ae1951.mp4">
+<aside class="notes" data-markdown="">Two confirmations out of three are enough, so the write succeeds anyway. No failover is needed.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/5f41e88091be68c8.mp4">
+<aside class="notes" data-markdown="">But when C comes back, it holds an old version. Reads must cope with that.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/a3fc5b54abed9672.mp4">
+<aside class="notes" data-markdown="">Leaderless systems describe this with three numbers.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/045270d6d870db76.mp4">
+<aside class="notes" data-markdown="">n is the number of replicas for each value. w is how many confirmations a write waits for.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/357b37429af1aae2.mp4">
+<aside class="notes" data-markdown="">And r is how many replicas a read asks.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/09506a075e6369d1.mp4">
+<aside class="notes" data-markdown="">The rule: if w plus r is greater than n, the replicas we read and the ones we wrote always overlap.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/75d32e40820e12eb.mp4">
+<aside class="notes" data-markdown="">So at least one replica in every read has the latest write, and we return the newest version.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/733868b5b74abc34.mp4">
+<aside class="notes" data-markdown="">Here are 5 replicas. A write waits for 3 of them, replicas 1 to 3.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/5de92412c97397fb.mp4">
+<aside class="notes" data-markdown="">A read asks 3 replicas. Even the read that avoids replicas 1 and 2 still includes replica 3.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/7cb6f2987e7331c4.mp4">
+<aside class="notes" data-markdown="">And it still works with 2 replicas down, for writes and for reads.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/d21385639b7c3172.mp4">
+<aside class="notes" data-markdown="">With w and r both 2, a write to replicas 1 and 2 and a read of 4 and 5 share nothing. The read is stale.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/7687b68ec4d921ff.mp4">
+<aside class="notes" data-markdown="">With three replicas, the usual choice is w equal 2 and r equal 2.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/bd8dc7b4ea5430f2.mp4">
+<aside class="notes" data-markdown="">Writing to all three and reading one also works, but a single dead replica then blocks every write.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/c9a8389a4282db43.mp4">
+<aside class="notes" data-markdown="">Writing one and reading one is the fastest, and reads may miss the latest write.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/227a4f5f1ad24909.mp4">
+<aside class="notes" data-markdown="">Quorums are not a perfect guarantee. Concurrent writes and failures in the middle of a write can still surprise us.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/2c518d70975601e2.mp4">
+<aside class="notes" data-markdown="">Ask the room: For a shopping cart that must never lose an item, which n, w and r would you choose?
+
+How does C get the new version? One way is read repair. Here is a quorum read that does it.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/a8dfb98496c97d25.mp4">
+<aside class="notes" data-markdown="">A and B hold version 2 of the cart. C missed that write and still holds version 1.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/5d229bc938ad1ba4.mp4">
+<aside class="notes" data-markdown="">The read asks replicas until it has r equal 2 answers. Here C and B answer first.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/0a80a52ec5ecf0b6.mp4">
+<aside class="notes" data-markdown="">Versions are numbered, so the newest one is simply the maximum: version 2.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/71bddcf163b041e3.mp4">
+<aside class="notes" data-markdown="">Any replica that answered with an older version gets the newest one written back. C is repaired.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/2e10f59a265543e3.mp4">
+<aside class="notes" data-markdown="">The read returns version 2 to the client. Data that is read often heals itself.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/a727b6f5f4b2e190.mp4">
+<aside class="notes" data-markdown="">Data that nobody reads is fixed by a background process that compares replicas, called anti-entropy.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/b2c593d2a43e66b1.mp4">
+<aside class="notes" data-markdown="">Let us summarize what we learned.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/e5b1568738df34b7.mp4">
+<aside class="notes" data-markdown="">First, we replicate to survive failures, to be close to users, and to serve more reads.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/a48979385f90975a.mp4">
+<aside class="notes" data-markdown="">Second, synchronous replication never loses a confirmed write, but every write waits for a follower.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/327b7e2eac839379.mp4">
+<aside class="notes" data-markdown="">Third, asynchronous followers lag behind. Read data the user just wrote from the leader.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/359527c6130ba97f.mp4">
+<aside class="notes" data-markdown="">Fourth, without a leader, pick w plus r greater than n, and repair stale copies on read.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="replication-quorums_assets/36edc334794b31a1.mp4">
+<aside class="notes" data-markdown="">That is all for this lesson. Write down one question and bring it to the next session.
+
+Prompts if the room is quiet: Which data in your system could live with a few seconds of replication lag, and which could not? If your database leader died right now, which writes would be lost? What n, w and r would you pick for a shopping cart, and why?</aside>
+</section>
+</div>
+</div>
+<script src="replication-quorums_assets/reveal.js"></script>
+<script src="replication-quorums_assets/notes.js"></script>
+<!-- To include plugins, see: https://revealjs.com/plugins/ -->
+<script src="replication-quorums_assets/markdown.js"></script>
+<!-- <script src="index.js"></script> -->
+<script>
+      Reveal.initialize({
+        /// The list of RevealJS plugins.
+        plugins: [ RevealMarkdown, RevealNotes ],
+        // The "normal" size of the presentation, aspect ratio will
+        // be preserved when the presentation is scaled to fit different
+        // resolutions. Can be specified using percentage units.
+        width: '100%',
+        height: '100%',
+        // Factor of the display size that should remain empty around
+        // the content
+        margin: 0.04,
+        // Bounds for smallest/largest possible scale to apply to content
+        minScale: 0.2,
+        maxScale: 2.0,
+        // Display presentation control arrows
+        controls: false,
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: true,
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'bottom-right',
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+        // Display a presentation progress bar
+        progress: false,
+        // Display the page number of the current slide
+        // - true:    Show slide number
+        // - false:   Hide slide number
+        //
+        // Can optionally be set as a string that specifies the number formatting:
+        // - "h.v":   Horizontal . vertical slide number (default)
+        // - "h/v":   Horizontal / vertical slide number
+        // - "c":   Flattened slide number
+        // - "c/t":   Flattened slide number / total slides
+        //
+        // Alternatively, you can provide a function that returns the slide
+        // number for the current slide. The function should take in a slide
+        // object and return an array with one string [slideNumber] or
+        // three strings [n1,delimiter,n2]. See #formatSlideNumber().
+        slideNumber: false,
+        // Can be used to limit the contexts in which the slide number appears
+        // - "all":      Always show the slide number
+        // - "print":    Only when printing to PDF
+        // - "speaker":  Only in the speaker view
+        showSlideNumber: 'all',
+        // Use 1 based indexing for # links to match slide number (default is zero
+        // based)
+        hashOneBasedIndex: false,
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: false,
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: false,
+        // Enable support for jump-to-slide navigation shortcuts
+        jumpToSlide: true,
+        // Push each slide change to the browser history.  Implies `hash: true`
+        history: false,
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+        // Optional function that blocks keyboard events when retuning false
+        //
+        // If you set this to 'focused', we will only capture keyboard events
+        // for embedded decks when they are in focus
+        keyboardCondition: null,
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+        // Enable the slide overview mode
+        overview: true,
+        // Vertical centering of slides
+        center: true,
+        // Enables touch navigation on devices with touch input
+        touch: true,
+        // Loop the presentation
+        loop: false,
+        // Change the presentation direction to be RTL
+        rtl: false,
+        // Changes the behavior of our navigation directions.
+        //
+        // "default"
+        // Left/right arrow keys step between horizontal slides, up/down
+        // arrow keys step between vertical slides. Space key steps through
+        // all slides (both horizontal and vertical).
+        //
+        // "linear"
+        // Removes the up/down arrows. Left/right arrows step through all
+        // slides (both horizontal and vertical).
+        //
+        // "grid"
+        // When this is enabled, stepping left/right from a vertical stack
+        // to an adjacent vertical stack will land you at the same vertical
+        // index.
+        //
+        // Consider a deck with six slides ordered in two vertical stacks:
+        // 1.1    2.1
+        // 1.2    2.2
+        // 1.3    2.3
+        //
+        // If you're on slide 1.3 and navigate right, you will normally move
+        // from 1.3 -> 2.1. If "grid" is used, the same navigation takes you
+        // from 1.3 -> 2.3.
+        navigationMode: 'default',
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+        // Turns fragments on and off globally
+        fragments: true,
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: true,
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+        // Flags if we should show a help overlay when the question-mark
+        // key is pressed
+        help: true,
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+        // Global override for autolaying embedded media (video/audio/iframe)
+        // - null:   Media will only autoplay if data-autoplay is present
+        // - true:   All media will autoplay, regardless of individual setting
+        // - false:  No media will autoplay, regardless of individual setting
+        autoPlayMedia: null,
+        // Global override for preloading lazy-loaded iframes
+        // - null:   Iframes with data-src AND data-preload will be loaded when within
+        //           the viewDistance, iframes with only data-src will be loaded when visible
+        // - true:   All iframes with data-src will be loaded when within the viewDistance
+        // - false:  All iframes with data-src will be loaded only when visible
+        preloadIframes: null,
+        // Can be used to globally disable auto-animation
+        autoAnimate: true,
+        // Optionally provide a custom element matcher that will be
+        // used to dictate which elements we can animate between.
+        autoAnimateMatcher: null,
+        // Default settings for our auto-animate transitions, can be
+        // overridden per-slide or per-element via data arguments
+        autoAnimateEasing: 'ease',
+        autoAnimateDuration: 1.0,
+        autoAnimateUnmatched: true,
+        // CSS properties that can be auto-animated. Position & scale
+        // is matched separately so there's no need to include styles
+        // like top/right/bottom/left, width/height or margin.
+        autoAnimateStyles: ['opacity', 'color', 'background-color', 'padding', 'font-size', 'line-height', 'letter-spacing', 'border-width', 'border-color', 'border-radius', 'outline', 'outline-offset'],
+        // Controls automatic progression to the next slide
+        // - 0:      Auto-sliding only happens if the data-autoslide HTML attribute
+        //           is present on the current slide or fragment
+        // - 1+:     All slides will progress automatically at the given interval
+        // - false:  No auto-sliding, even if data-autoslide is present
+        autoSlide: 0,
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+        // Use this method for navigation when auto-sliding (defaults to navigateNext)
+        autoSlideMethod: null,
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+        // Opens links in an iframe preview overlay
+        // Add `data-preview-link` and `data-preview-link="false"` to customize each link
+        // individually
+        previewLinks: false,
+        // Exposes the reveal.js API through window.postMessage
+        postMessage: true,
+        // Dispatches all reveal.js events to the parent window through postMessage
+        postMessageEvents: false,
+        // Focuses body when page changes visibility to ensure keyboard shortcuts work
+        focusBodyOnPageVisibilityChange: true,
+        // Transition style
+        transition: 'none', // none/fade/slide/convex/concave/zoom
+        // Transition speed
+        transitionSpeed: 'default', // default/fast/slow
+        // Transition style for full page slide backgrounds
+        backgroundTransition: 'none', // none/fade/slide/convex/concave/zoom
+        // The maximum number of pages a single slide can expand onto when printing
+        // to PDF, unlimited by default
+        pdfMaxPagesPerSlide: Number.POSITIVE_INFINITY,
+        // Prints each fragment on a separate slide
+        pdfSeparateFragments: true,
+        // Offset used to reduce the height of content within exported PDF pages.
+        // This exists to account for environment differences based on how you
+        // print to PDF. CLI printing options, like phantomjs and wkpdf, can end
+        // on precisely the total height of the document whereas in-browser
+        // printing has to end one pixel before.
+        pdfPageHeightOffset: -1,
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+        // The display mode that will be used to show slides
+        display: 'block',
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000
+      });
+      // Override SPACE to play / pause the video
+      Reveal.addKeyBinding(
+        {
+          keyCode: 32,
+          key: 'SPACE',
+          description: 'Play / pause video'
+        },
+        () => {
+          var currentVideos = Reveal.getCurrentSlide().slideBackgroundContentElement.getElementsByTagName("video");
+          if (currentVideos.length > 0) {
+            if (currentVideos[0].paused == true) currentVideos[0].play();
+            else currentVideos[0].pause();
+          } else {
+            Reveal.next();
+          }
+        }
+      );
+    </script>
+</body>
+</html>

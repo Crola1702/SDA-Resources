@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Replication and quorums: study guide</title>
+<style>
+body { font-family: system-ui, sans-serif; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; color: #1d2329; }
+a { color: #0b5cad; }
+img, video { max-width: 100%; border-radius: 6px; }
+video { width: 100%; background: #000; }
+pre { background: #f3f5f7; padding: .8rem; overflow-x: auto; border-radius: 6px; }
+code { font-size: .92em; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid #d0d7de; padding: .35rem .6rem; text-align: left; }
+.links { display: flex; gap: 1.2rem; flex-wrap: wrap; margin: .6rem 0 1.4rem; }
+</style>
+</head>
+<body>
+<p><a href="../../">SDA Resources</a></p>
+<video controls preload="metadata" src="replication-quorums.mp4"></video>
+<div class="links"><a href="slides/">Open the slides</a> <a href="replication-quorums.mp4" download>Download the video</a></div>
+<h1 id="replication-and-quorums-study-guide">Replication and quorums:
+study guide</h1>
+<p>The guide follows the arc of the video: one database and its cost
+model, why replicate, leader and followers, synchronous versus
+asynchronous replication, replication lag, failover, multi-leader
+conflicts, leaderless writes, quorums, and read repair in code.</p>
+<h2 id="1-the-problem-and-the-cost-model">1. The problem and the cost
+model</h2>
+<p>The shop keeps every order in one database on one machine. When its
+disk fails, every checkout fails until a backup is restored, and the
+orders written since the last backup are gone.</p>
+<blockquote>
+<p><strong>cost = writes we lose + requests that fail or read stale
+data, when a node dies.</strong></p>
+</blockquote>
+<p><img src="images/01-problem.png"
+alt="One database, one machine" /></p>
+<p>Replication keeps a copy of the same data on several machines
+(replicas). It buys three things:</p>
+<ul>
+<li><strong>Availability:</strong> the system keeps working when one
+machine dies.</li>
+<li><strong>Latency:</strong> a copy can sit close to the users, in
+their region.</li>
+<li><strong>Read throughput:</strong> more machines answer more
+reads.</li>
+</ul>
+<p>Copying data once is easy. Keeping every copy in step while the data
+changes is the hard part, and the rest of the lesson is about that.</p>
+<h2 id="2-leader-and-followers">2. Leader and followers</h2>
+<p>The most common design (PostgreSQL, MySQL, MongoDB, Kafka) has one
+<strong>leader</strong>. Every write goes to the leader, which writes it
+locally and sends the change to the <strong>followers</strong> through a
+<strong>replication log</strong>. Followers apply the changes in the
+same order and end with the same data. Reads can go to any replica, so
+adding followers scales reads.</p>
+<p><img src="images/02-leader.png" alt="Leader and followers" /></p>
+<h2 id="3-synchronous-or-asynchronous">3. Synchronous or
+asynchronous</h2>
+<p>When does the leader tell the client the write is done?</p>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th>Waits for</th>
+<th>Latency in the example</th>
+<th>Risk</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Synchronous</td>
+<td>a follower's confirmation</td>
+<td>2 ms + 40 ms = <strong>42 ms</strong></td>
+<td>a dead follower blocks every write</td>
+</tr>
+<tr class="even">
+<td>Asynchronous</td>
+<td>only its own disk</td>
+<td><strong>2 ms</strong> (21 times faster)</td>
+<td>if the leader dies before shipping, a confirmed write is lost</td>
+</tr>
+</tbody>
+</table>
+<p>The common middle way: <strong>one synchronous follower, the rest
+asynchronous</strong>. Then at least two nodes always hold every
+confirmed write.</p>
+<p><img src="images/03-sync-async.png"
+alt="Synchronous versus asynchronous replication" /></p>
+<h2 id="4-replication-lag">4. Replication lag</h2>
+<p>Asynchronous followers are always a little behind. Ana posts a
+comment at t = 0; the follower applies it at t = 0.8 s; she reloads at t
+= 0.3 s, the read goes to the follower, and her comment is missing. Lag
+is usually under a second but can grow to minutes under load or network
+trouble.</p>
+<p>Two guarantees fix the worst cases:</p>
+<ul>
+<li><strong>Read your own writes:</strong> read what the user just
+changed from the leader (for example for one minute after a
+change).</li>
+<li><strong>Monotonic reads:</strong> send each user to the same
+replica, so a later read never shows older data than an earlier
+one.</li>
+</ul>
+<p><img src="images/04-lag.png"
+alt="Replication lag: reading your own writes" /></p>
+<h2 id="5-failover">5. Failover</h2>
+<p>When the leader dies, a follower is promoted (failover). The others
+detect the failure with a timeout, choose the most up to date follower,
+and redirect writes. Three traps:</p>
+<ol type="1">
+<li>Writes the old leader never shipped are lost.</li>
+<li>The timeout is hard to choose: too short gives needless failovers,
+too long a long outage.</li>
+<li>If the old leader returns still believing it leads, two nodes accept
+writes: <strong>split brain</strong>. Preventing it needs consensus
+(lesson 10).</li>
+</ol>
+<p><img src="images/05-failover.png" alt="Failover and its traps" /></p>
+<h2 id="6-multi-leader-replication">6. Multi-leader replication</h2>
+<p>With users on two continents, a leader per region keeps writes local.
+Each leader replicates to the other. The price is <strong>write
+conflicts</strong>: Eva renames a document to "Q3 plan" in Europe while
+Sam renames it to "Q3 roadmap" in the US; both succeed locally and
+disagree when they replicate.</p>
+<ul>
+<li><strong>Last write wins:</strong> keep the newest timestamp; the
+other write is silently lost.</li>
+<li><strong>Merge or ask:</strong> keep both versions and merge them in
+code or let the user decide.</li>
+<li><strong>Avoid conflicts:</strong> route all writes for one record to
+the same leader.</li>
+</ul>
+<p><img src="images/06-conflicts.png"
+alt="Resolving write conflicts" /></p>
+<h2 id="7-leaderless-replication">7. Leaderless replication</h2>
+<p>Dynamo-style stores (Amazon Dynamo, Cassandra) have no leader. The
+client sends each write to all replicas; with C down, A and B confirm,
+and 2 of 3 is enough, so the write succeeds without any failover. When C
+returns it holds an old version, so reads must cope with stale
+replicas.</p>
+<p><img src="images/07-leaderless.png"
+alt="Leaderless write with one replica down" /></p>
+<h2 id="8-quorums-w--r--n">8. Quorums: w + r &gt; n</h2>
+<ul>
+<li><strong>n:</strong> replicas that store each value</li>
+<li><strong>w:</strong> confirmations a write waits for</li>
+<li><strong>r:</strong> replicas a read asks</li>
+</ul>
+<p>If <strong>w + r &gt; n</strong>, every read set overlaps every write
+set, so at least one replica in every read has the latest write. The
+lesson's source checks this by brute force for n = 3 and n = 5 (every
+combination of write set and read set).</p>
+<ul>
+<li>n = 5, w = 3, r = 3: the sets always share a replica, and the system
+tolerates 2 replicas down for writes and 2 for reads.</li>
+<li>n = 5, w = 2, r = 2: a write to {1, 2} and a read of {4, 5} share
+nothing, so the read is stale.</li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th>n = 3</th>
+<th>w + r</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>w = 2, r = 2</td>
+<td>4 &gt; 3</td>
+<td>always fresh, tolerates 1 down (the usual choice)</td>
+</tr>
+<tr class="even">
+<td>w = 3, r = 1</td>
+<td>4 &gt; 3</td>
+<td>always fresh, but one dead replica blocks writes</td>
+</tr>
+<tr class="odd">
+<td>w = 1, r = 3</td>
+<td>4 &gt; 3</td>
+<td>always fresh, but one dead replica blocks reads</td>
+</tr>
+<tr class="even">
+<td>w = 1, r = 1</td>
+<td>2 &lt;= 3</td>
+<td>fastest, may be stale</td>
+</tr>
+</tbody>
+</table>
+<p>Quorums are not a perfect guarantee: concurrent writes, writes that
+fail halfway, and sloppy quorums can still produce stale reads.
+Linearizability (lesson 09) needs more than a quorum.</p>
+<p><img src="images/08-quorum.png"
+alt="Write set and read set overlap" /></p>
+<h2 id="9-read-repair-in-code">9. Read repair in code</h2>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> read(replicas, key, r):</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    answers <span class="op">=</span> []</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> rep <span class="kw">in</span> replicas:</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="bu">len</span>(answers) <span class="op">==</span> r:</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>            <span class="cf">break</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>        answers.append((rep[<span class="st">&quot;data&quot;</span>][key], rep))</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    newest <span class="op">=</span> <span class="bu">max</span>(v <span class="cf">for</span> v, _ <span class="kw">in</span> answers)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> v, rep <span class="kw">in</span> answers:</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> v <span class="op">&lt;</span> newest:</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>            rep[<span class="st">&quot;data&quot;</span>][key] <span class="op">=</span> newest</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> newest</span></code></pre></div>
+<p>Values are <code>(version, value)</code> pairs. A and B hold
+<code>(2, "book, pen")</code>; C missed the write and holds
+<code>(1, "book")</code>. The read reaches C and B first, takes the
+maximum version, writes version 2 back to C, and returns version 2. Data
+that is read often heals itself; data nobody reads is fixed by a
+background <strong>anti-entropy</strong> process that compares
+replicas.</p>
+<p><img src="images/09-read-repair.png"
+alt="Read repair traced: C gets version 2" /></p>
+<h2 id="self-check">Self-check</h2>
+<ol type="1">
+<li>Name the three reasons to replicate. Which one does a single extra
+follower in the same rack not give you?</li>
+<li>Why is asynchronous replication 21 times faster in the example, and
+what exactly can it lose?</li>
+<li>Ana's comment disappears after a reload. Explain why, and give two
+ways to fix it.</li>
+<li>Describe split brain. Why can a timeout alone not prevent it?</li>
+<li>Two leaders accept conflicting titles. What does last write wins
+lose?</li>
+<li>For n = 5, list every (w, r) pair with w + r &gt; n where both reads
+and writes survive one replica down.</li>
+<li>In the read repair code, which line fixes C, and what fixes data
+that is never read?</li>
+</ol>
+
+</body>
+</html>
