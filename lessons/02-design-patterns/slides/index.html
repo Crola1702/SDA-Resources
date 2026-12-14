@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Manim Slides</title>
+<link href="design-patterns_assets/reveal.css" rel="stylesheet"/>
+<link href="design-patterns_assets/black.css" rel="stylesheet"/>
+<!-- Theme used for syntax highlighting of code -->
+<!-- <link rel="stylesheet" href="lib/css/zenburn.css"> -->
+<link href="design-patterns_assets/zenburn.css" rel="stylesheet"/>
+<!-- <link rel="stylesheet" href="index.css"> -->
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/501903500861b247.mp4" data-background-video-muted="">
+<aside class="notes" data-markdown="">Welcome. This lesson is about design patterns: reusable answers to problems that keep coming back.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/1e1c41fb4ac954a3.mp4">
+<aside class="notes" data-markdown="">Here is our problem. An online shop must notify customers when an order is paid.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/9ecf88672c9ae067.mp4">
+<aside class="notes" data-markdown="">Customers pick a channel, email, SMS or push. And a format, short or detailed.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/18520a0123683cba.mp4">
+<aside class="notes" data-markdown="">Product keeps asking for more. So our cost model is the number of classes we write or edit per new request.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/efd6f7d2d87db1b6.mp4">
+<aside class="notes" data-markdown="">The first idea is one function with a branch per combination. Three channels times two formats is six branches.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/aa0808118d1879af.mp4">
+<aside class="notes" data-markdown="">Every new channel or format edits this same function, which everybody touches. It only grows.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/c0609a71bac9ddc6.mp4">
+<aside class="notes" data-markdown="">The second idea uses inheritance. A Notifier base class, and one subclass per combination.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/59e7ace9620f3861.mp4">
+<aside class="notes" data-markdown="">With three channels and two formats that is already 6 subclasses.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/26479069033ec33d.mp4">
+<aside class="notes" data-markdown="">Now add one channel, Slack, and one format, HTML.
+
+Ask the room: How many subclasses do we need now?</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/6929a26ecef5fc80.mp4">
+<aside class="notes" data-markdown="">Four times three is 12. We had to write six new classes for two small requests.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/c239d92bc9868313.mp4">
+<aside class="notes" data-markdown="">The fix starts with two design principles from Head First. Encapsulate what varies.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/c81c9ec16d1f4bda.mp4">
+<aside class="notes" data-markdown="">And favor composition over inheritance. A has-a relationship is often better than is-a.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/52890264d6f25be6.mp4">
+<aside class="notes" data-markdown="">Now one Notifier holds a channel object and a formatter object. Each is a small, swappable strategy.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/1fcaafa9497b6ede.mp4">
+<aside class="notes" data-markdown="">Classes now add up instead of multiplying. Six versus five, twelve versus seven, twenty versus nine.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/dc13a2a6e3841b50.mp4">
+<aside class="notes" data-markdown="">And a new channel is one new class. No existing class is edited at all.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/8c74139d80fd5a5f.mp4">
+<aside class="notes" data-markdown="">Here is the real class, traced line by line. On the right we see the strategies it holds.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/0e590cd311cc567e.mp4">
+<aside class="notes" data-markdown="">The constructor stores the channel it was given. Here it is email.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/8e25036a27fe36a2.mp4">
+<aside class="notes" data-markdown="">And it stores the formatter, a function called short.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/a0c65c7fde1646c3.mp4">
+<aside class="notes" data-markdown="">notify asks the formatter for the text. It does not know which formatter it is.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/e115e8197bbb40a8.mp4">
+<aside class="notes" data-markdown="">Then it hands the text to the channel and returns what the channel returns.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/47270be8ddea7680.mp4">
+<aside class="notes" data-markdown="">We swapped the channel to sms at run time. The Notifier code did not change.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/278a4090f5d07fbd.mp4">
+<aside class="notes" data-markdown="">Then it hands the text to the channel and returns what the channel returns.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/d66c4c242f4526ad.mp4">
+<aside class="notes" data-markdown="">Same class, different behavior, chosen at run time. That is the Strategy pattern.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/132f8a21ad12b7c4.mp4">
+<aside class="notes" data-markdown="">Strategy is one pattern of many. The classic catalog sorts them into three families.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/a1a19f647bfe9bb4.mp4">
+<aside class="notes" data-markdown="">Creational patterns decide how objects are made. Factory, Singleton and Builder live here.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/8b4d7c50a33cf9e5.mp4">
+<aside class="notes" data-markdown="">Structural patterns decide how objects fit together. Decorator, Adapter and Facade.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/ffa42b8dbd8ed166.mp4">
+<aside class="notes" data-markdown="">Behavioral patterns decide how objects share work. Strategy, Observer, Command and Iterator.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/b5e76e91b8ed2a2c.mp4">
+<aside class="notes" data-markdown="">Let us see one example from each family. First a creational one: a factory.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/d1f268b077c786a6.mp4">
+<aside class="notes" data-markdown="">The caller passes a name and gets an object back. Only the factory knows the concrete classes.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/417d5331762ff5a2.mp4">
+<aside class="notes" data-markdown="">Structural, first example: an adapter. A UK plug does not fit a European socket.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/8ff3774f5b1a8155.mp4">
+<aside class="notes" data-markdown="">The adapter speaks the old interface on one side and the new one on the other. Neither side changes.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/cd86b804ec452233.mp4">
+<aside class="notes" data-markdown="">Structural, second example: a decorator wraps an object and keeps its interface.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/c5ccb64d3507fd97.mp4">
+<aside class="notes" data-markdown="">Wrap the email channel with logging. The result is still a channel, so the Notifier cannot tell.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/e2b11156551d9d59.mp4">
+<aside class="notes" data-markdown="">Wrap it again with retries. Behavior grows by stacking wrappers, not by writing subclasses.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/441bfcb8259fc46b.mp4">
+<aside class="notes" data-markdown="">Behavioral example: the observer. When an order is paid, several parts of the system care.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/17293262150133a2.mp4">
+<aside class="notes" data-markdown="">Each listener subscribes. The order publishes one event and does not know who is listening.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/e24fe2c4ff83b97c.mp4">
+<aside class="notes" data-markdown="">A new listener, like loyalty points, just subscribes. The order code stays untouched.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/35c215985d24dad2.mp4">
+<aside class="notes" data-markdown="">Who creates the Notifier? In this first version, Checkout builds its own.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/90491b4140788910.mp4">
+<aside class="notes" data-markdown="">Now Checkout is glued to email. A test that runs checkout would send a real email.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/77bddb057e79bf02.mp4">
+<aside class="notes" data-markdown="">In the second version, Checkout receives its notifier in the constructor. This is dependency injection.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/72b4778a5f01b0ff.mp4">
+<aside class="notes" data-markdown="">Production code wires the real notifier. A test hands in a fake one. Checkout does not care.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/0ebff769ed8ab6a3.mp4">
+<aside class="notes" data-markdown="">Martin Fowler separates two ideas. Inversion of Control is the broad principle: the framework calls you.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/40cb6073d46c39e2.mp4">
+<aside class="notes" data-markdown="">Dependency Injection is one specific form of it. An assembler gives each object what it depends on.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/401586dc5a1f8130.mp4">
+<aside class="notes" data-markdown="">Fowler names three styles: constructor, setter and interface injection. Constructor injection is the most common.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/1396572dcb33205d.mp4">
+<aside class="notes" data-markdown="">The alternative is a service locator, a registry that objects ask for their dependencies.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/3a2f680befd66508.mp4">
+<aside class="notes" data-markdown="">Our last pattern works inside a single function. Here is a shipping check written with nested ifs.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/2b593dd2bf8da705.mp4">
+<aside class="notes" data-markdown="">The happy path, shipped, hides 3 levels deep. Each else is far from the if it belongs to.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/eb366848db2646fe.mp4">
+<aside class="notes" data-markdown="">Return Early flips each test into a guard clause. Each bad case returns at once.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/2531617178945723.mp4">
+<aside class="notes" data-markdown="">Now the nesting depth is 1. The happy path is the last line, at the left margin.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/ca1f6e864660686b.mp4">
+<aside class="notes" data-markdown="">A refactor must not change behavior. We ran both versions on all eight combinations of inputs.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/b277d219b15782f5.mp4">
+<aside class="notes" data-markdown="">Here is one row per outcome. The answers match on every row, and on the other four rows too.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/2338352a1cca994c.mp4">
+<aside class="notes" data-markdown="">So refactor under tests, and keep them passing before and after every change.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/4a57456b607d99d6.mp4">
+<aside class="notes" data-markdown="">You already use these patterns every day. Python's own library is full of them.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/7e86017ff03b7e55.mp4">
+<aside class="notes" data-markdown="">sorted takes a key function. That function is a strategy you plug in.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/c8d4dd6a9ba53dc9.mp4">
+<aside class="notes" data-markdown="">A for loop works on anything that implements the iterator protocol.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/9662a53e0629ee67.mp4">
+<aside class="notes" data-markdown="">A buffered reader wraps a raw file and keeps the same interface. That is a decorator.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/301d65e68fdcd8f6.mp4">
+<aside class="notes" data-markdown="">A logger sends each record to every handler you attached. That is an observer.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/25b65a628b7dbd78.mp4">
+<aside class="notes" data-markdown="">Let us summarize what we learned.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/4ba8194ac3ae79d5.mp4">
+<aside class="notes" data-markdown="">First, find what varies and put it behind its own object. Prefer has-a over is-a.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/8d5cecf83e706b9d.mp4">
+<aside class="notes" data-markdown="">Second, patterns come in three families: creating objects, composing them, and sharing work.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/684d63ff77f328fe.mp4">
+<aside class="notes" data-markdown="">Third, Inversion of Control is the general principle. Dependency Injection is one way to apply it.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/1f8b01daea8ada20.mp4">
+<aside class="notes" data-markdown="">Fourth, return early. Handle the bad cases first, and the main path stays flat and readable.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="design-patterns_assets/f4ea48a59f300947.mp4">
+<aside class="notes" data-markdown="">That is all for this lesson. Write down one question and bring it to the next session.
+
+Prompts if the room is quiet: Where in your current code would a Strategy remove an if/elif chain? When is inheritance still the right tool? Is a DI container required to do dependency injection?</aside>
+</section>
+</div>
+</div>
+<script src="design-patterns_assets/reveal.js"></script>
+<script src="design-patterns_assets/notes.js"></script>
+<!-- To include plugins, see: https://revealjs.com/plugins/ -->
+<script src="design-patterns_assets/markdown.js"></script>
+<!-- <script src="index.js"></script> -->
+<script>
+      Reveal.initialize({
+        /// The list of RevealJS plugins.
+        plugins: [ RevealMarkdown, RevealNotes ],
+        // The "normal" size of the presentation, aspect ratio will
+        // be preserved when the presentation is scaled to fit different
+        // resolutions. Can be specified using percentage units.
+        width: '100%',
+        height: '100%',
+        // Factor of the display size that should remain empty around
+        // the content
+        margin: 0.04,
+        // Bounds for smallest/largest possible scale to apply to content
+        minScale: 0.2,
+        maxScale: 2.0,
+        // Display presentation control arrows
+        controls: false,
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: true,
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'bottom-right',
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+        // Display a presentation progress bar
+        progress: false,
+        // Display the page number of the current slide
+        // - true:    Show slide number
+        // - false:   Hide slide number
+        //
+        // Can optionally be set as a string that specifies the number formatting:
+        // - "h.v":   Horizontal . vertical slide number (default)
+        // - "h/v":   Horizontal / vertical slide number
+        // - "c":   Flattened slide number
+        // - "c/t":   Flattened slide number / total slides
+        //
+        // Alternatively, you can provide a function that returns the slide
+        // number for the current slide. The function should take in a slide
+        // object and return an array with one string [slideNumber] or
+        // three strings [n1,delimiter,n2]. See #formatSlideNumber().
+        slideNumber: false,
+        // Can be used to limit the contexts in which the slide number appears
+        // - "all":      Always show the slide number
+        // - "print":    Only when printing to PDF
+        // - "speaker":  Only in the speaker view
+        showSlideNumber: 'all',
+        // Use 1 based indexing for # links to match slide number (default is zero
+        // based)
+        hashOneBasedIndex: false,
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: false,
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: false,
+        // Enable support for jump-to-slide navigation shortcuts
+        jumpToSlide: true,
+        // Push each slide change to the browser history.  Implies `hash: true`
+        history: false,
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+        // Optional function that blocks keyboard events when retuning false
+        //
+        // If you set this to 'focused', we will only capture keyboard events
+        // for embedded decks when they are in focus
+        keyboardCondition: null,
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+        // Enable the slide overview mode
+        overview: true,
+        // Vertical centering of slides
+        center: true,
+        // Enables touch navigation on devices with touch input
+        touch: true,
+        // Loop the presentation
+        loop: false,
+        // Change the presentation direction to be RTL
+        rtl: false,
+        // Changes the behavior of our navigation directions.
+        //
+        // "default"
+        // Left/right arrow keys step between horizontal slides, up/down
+        // arrow keys step between vertical slides. Space key steps through
+        // all slides (both horizontal and vertical).
+        //
+        // "linear"
+        // Removes the up/down arrows. Left/right arrows step through all
+        // slides (both horizontal and vertical).
+        //
+        // "grid"
+        // When this is enabled, stepping left/right from a vertical stack
+        // to an adjacent vertical stack will land you at the same vertical
+        // index.
+        //
+        // Consider a deck with six slides ordered in two vertical stacks:
+        // 1.1    2.1
+        // 1.2    2.2
+        // 1.3    2.3
+        //
+        // If you're on slide 1.3 and navigate right, you will normally move
+        // from 1.3 -> 2.1. If "grid" is used, the same navigation takes you
+        // from 1.3 -> 2.3.
+        navigationMode: 'default',
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+        // Turns fragments on and off globally
+        fragments: true,
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: true,
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+        // Flags if we should show a help overlay when the question-mark
+        // key is pressed
+        help: true,
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+        // Global override for autolaying embedded media (video/audio/iframe)
+        // - null:   Media will only autoplay if data-autoplay is present
+        // - true:   All media will autoplay, regardless of individual setting
+        // - false:  No media will autoplay, regardless of individual setting
+        autoPlayMedia: null,
+        // Global override for preloading lazy-loaded iframes
+        // - null:   Iframes with data-src AND data-preload will be loaded when within
+        //           the viewDistance, iframes with only data-src will be loaded when visible
+        // - true:   All iframes with data-src will be loaded when within the viewDistance
+        // - false:  All iframes with data-src will be loaded only when visible
+        preloadIframes: null,
+        // Can be used to globally disable auto-animation
+        autoAnimate: true,
+        // Optionally provide a custom element matcher that will be
+        // used to dictate which elements we can animate between.
+        autoAnimateMatcher: null,
+        // Default settings for our auto-animate transitions, can be
+        // overridden per-slide or per-element via data arguments
+        autoAnimateEasing: 'ease',
+        autoAnimateDuration: 1.0,
+        autoAnimateUnmatched: true,
+        // CSS properties that can be auto-animated. Position & scale
+        // is matched separately so there's no need to include styles
+        // like top/right/bottom/left, width/height or margin.
+        autoAnimateStyles: ['opacity', 'color', 'background-color', 'padding', 'font-size', 'line-height', 'letter-spacing', 'border-width', 'border-color', 'border-radius', 'outline', 'outline-offset'],
+        // Controls automatic progression to the next slide
+        // - 0:      Auto-sliding only happens if the data-autoslide HTML attribute
+        //           is present on the current slide or fragment
+        // - 1+:     All slides will progress automatically at the given interval
+        // - false:  No auto-sliding, even if data-autoslide is present
+        autoSlide: 0,
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+        // Use this method for navigation when auto-sliding (defaults to navigateNext)
+        autoSlideMethod: null,
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+        // Opens links in an iframe preview overlay
+        // Add `data-preview-link` and `data-preview-link="false"` to customize each link
+        // individually
+        previewLinks: false,
+        // Exposes the reveal.js API through window.postMessage
+        postMessage: true,
+        // Dispatches all reveal.js events to the parent window through postMessage
+        postMessageEvents: false,
+        // Focuses body when page changes visibility to ensure keyboard shortcuts work
+        focusBodyOnPageVisibilityChange: true,
+        // Transition style
+        transition: 'none', // none/fade/slide/convex/concave/zoom
+        // Transition speed
+        transitionSpeed: 'default', // default/fast/slow
+        // Transition style for full page slide backgrounds
+        backgroundTransition: 'none', // none/fade/slide/convex/concave/zoom
+        // The maximum number of pages a single slide can expand onto when printing
+        // to PDF, unlimited by default
+        pdfMaxPagesPerSlide: Number.POSITIVE_INFINITY,
+        // Prints each fragment on a separate slide
+        pdfSeparateFragments: true,
+        // Offset used to reduce the height of content within exported PDF pages.
+        // This exists to account for environment differences based on how you
+        // print to PDF. CLI printing options, like phantomjs and wkpdf, can end
+        // on precisely the total height of the document whereas in-browser
+        // printing has to end one pixel before.
+        pdfPageHeightOffset: -1,
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+        // The display mode that will be used to show slides
+        display: 'block',
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000
+      });
+      // Override SPACE to play / pause the video
+      Reveal.addKeyBinding(
+        {
+          keyCode: 32,
+          key: 'SPACE',
+          description: 'Play / pause video'
+        },
+        () => {
+          var currentVideos = Reveal.getCurrentSlide().slideBackgroundContentElement.getElementsByTagName("video");
+          if (currentVideos.length > 0) {
+            if (currentVideos[0].paused == true) currentVideos[0].play();
+            else currentVideos[0].pause();
+          } else {
+            Reveal.next();
+          }
+        }
+      );
+    </script>
+</body>
+</html>

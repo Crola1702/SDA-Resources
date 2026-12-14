@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Manim Slides</title>
+<link href="diagrams_assets/reveal.css" rel="stylesheet"/>
+<link href="diagrams_assets/black.css" rel="stylesheet"/>
+<!-- Theme used for syntax highlighting of code -->
+<!-- <link rel="stylesheet" href="lib/css/zenburn.css"> -->
+<link href="diagrams_assets/zenburn.css" rel="stylesheet"/>
+<!-- <link rel="stylesheet" href="index.css"> -->
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/e81c39c5bce782a6.mp4" data-background-video-muted="">
+<aside class="notes" data-markdown="">Welcome. This lesson is about diagrams, and how to pick the right one for the question at hand.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/d19ae56205594912.mp4">
+<aside class="notes" data-markdown="">Here is our problem. A new teammate joins and asks about our account system.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/bc53aa616f05aed0.mp4">
+<aside class="notes" data-markdown="">They have five questions. What exists, who calls whom, which states, how data is stored, and the login steps.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/4bf921123f304bb0.mp4">
+<aside class="notes" data-markdown="">Our cost model is reading effort: how much the reader must scan to answer one question.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/08be66ad126c5b39.mp4">
+<aside class="notes" data-markdown="">The first idea is to write it all down. A wall of text answers every question, slowly.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/4a7e0b3c12203308.mp4">
+<aside class="notes" data-markdown="">To find who calls whom, the reader must read every sentence and draw the picture in their head.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/c5276747ae5f5bd4.mp4">
+<aside class="notes" data-markdown="">The second idea is one big diagram with everything on it. Classes, calls, states, tables and steps.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/5d94dbb5bd5bbf48.mp4">
+<aside class="notes" data-markdown="">It has 49 elements. To answer any one question, the reader scans all 49 of them.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/947c67b1ef92b3ff.mp4">
+<aside class="notes" data-markdown="">The fix is a simple rule: one diagram, one question. Each question has a diagram type made for it.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/e0ce2c1a547c1f8f.mp4">
+<aside class="notes" data-markdown="">What exists and how it is related: a class diagram, or an object diagram for one moment in time.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/03910de9e5c7a5e4.mp4">
+<aside class="notes" data-markdown="">Who calls whom, in what order: a sequence diagram.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/ef9487db3df748d7.mp4">
+<aside class="notes" data-markdown="">What states one thing can be in: a state diagram.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/e243c8048d4c578a.mp4">
+<aside class="notes" data-markdown="">How the data is stored: an entity relationship diagram.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/54b3016151aae661.mp4">
+<aside class="notes" data-markdown="">What the steps and decisions are: a flowchart.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/5f3abe0cd99fde20.mp4">
+<aside class="notes" data-markdown="">Question one, what exists. A class diagram draws each class as a box with three parts.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/20b1bdff11c58a88.mp4">
+<aside class="notes" data-markdown="">On top the name, in the middle the attributes, at the bottom the operations.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/e20ab7f7e2d3298f.mp4">
+<aside class="notes" data-markdown="">Lines are associations. The numbers are multiplicities: one user has any number of sessions.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/2bb8f92795ea0f8c.mp4">
+<aside class="notes" data-markdown="">And one user has zero or one reset token at a time.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/154139778f42f1c9.mp4">
+<aside class="notes" data-markdown="">An object diagram is a snapshot. It shows real instances at one moment, with their values.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/2817268d3c8c8fd3.mp4">
+<aside class="notes" data-markdown="">Names are underlined, written as object colon class. Here alice is logged in on two devices.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/f43a7eb7f04ce608.mp4">
+<aside class="notes" data-markdown="">Question two, who calls whom. A sequence diagram puts the participants in a row.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/d2839890faeaa0f1.mp4">
+<aside class="notes" data-markdown="">Time flows down the dashed lifelines. Each arrow is one message.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/99ed61fdc7088879.mp4">
+<aside class="notes" data-markdown="">The user asks the app for a password reset, giving their email.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/4ffe88c5ff7aea9c.mp4">
+<aside class="notes" data-markdown="">The app asks the auth service to create a reset token.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/61870efcdbd9deae.mp4">
+<aside class="notes" data-markdown="">The auth service asks the mailer to send a link with the token.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/392af87648872b55.mp4">
+<aside class="notes" data-markdown="">The mailer emails the link to the user. It is asynchronous, so the arrow is dashed.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/1500ea6acbabe93c.mp4">
+<aside class="notes" data-markdown="">The email ends the first half of the flow. The second half starts with the user.
+
+Ask the room: After the user gets the email, who sends the next message, and to whom?</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/20fa5b4d99763dcb.mp4">
+<aside class="notes" data-markdown="">The user follows the link and sends a new password with the token.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/2ca41ce3ac5f85ec.mp4">
+<aside class="notes" data-markdown="">The app forwards both to the auth service.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/d29e96f5d9085848.mp4">
+<aside class="notes" data-markdown="">The auth service answers ok. A dashed arrow back is a reply.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/22b647fce059b6e8.mp4">
+<aside class="notes" data-markdown="">The same notation works for any request flow, for example signing up or logging in.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/c1dc6f0797578ce3.mp4">
+<aside class="notes" data-markdown="">Question three, what states an account can be in. A state diagram draws states as rounded boxes.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/05fcfff17a209779.mp4">
+<aside class="notes" data-markdown="">The black dot is the start. Arrows are transitions, labeled with the event that causes them.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/aa5a0d23f83d677e.mp4">
+<aside class="notes" data-markdown="">An active account gets locked on the third failed login, and a password reset unlocks it.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/b3560ea375934104.mp4">
+<aside class="notes" data-markdown="">And an active account can be closed for good.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/1a9f863d319f6f35.mp4">
+<aside class="notes" data-markdown="">Now let us replay real events through the same table the code uses. The green frame is the current state.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/2d9567e0fd4956af.mp4">
+<aside class="notes" data-markdown="">The user verifies their email. Unverified becomes active.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/2ccfff61a58b281c.mp4">
+<aside class="notes" data-markdown="">A failed login. The counter goes up, but the state does not change.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/a8a1b16c3adc5a61.mp4">
+<aside class="notes" data-markdown="">A second failed login. Still active.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/a83b4c3d4d05a81e.mp4">
+<aside class="notes" data-markdown="">Two failed logins so far. The next event is the third failure.
+
+Ask the room: What happens on the third failed login?</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/c64c226c9e0d3c2b.mp4">
+<aside class="notes" data-markdown="">The third failure is the event on the arrow, so the account is locked.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/8c2e7013b169b64a.mp4">
+<aside class="notes" data-markdown="">A password reset brings it back to active.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/609cfc80e1f05ffe.mp4">
+<aside class="notes" data-markdown="">Question four, how the data is stored. An entity relationship diagram shows tables and their keys.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/b6d34cf8f9b5afa1.mp4">
+<aside class="notes" data-markdown="">Each entity lists its columns. PK marks the primary key, FK a foreign key to another table.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/2ce704708833e9af.mp4">
+<aside class="notes" data-markdown="">Crow's foot marks show cardinality. Two bars mean exactly one. A circle with a fork means zero or many.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/18e2908c55f43356.mp4">
+<aside class="notes" data-markdown="">A circle with one bar means zero or one. So a user has at most one reset token.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/d5d58eeede0e3e9b.mp4">
+<aside class="notes" data-markdown="">Question five, the login steps. A flowchart shows steps as rectangles and decisions as diamonds.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/d213346fb755387e.mp4">
+<aside class="notes" data-markdown="">The user enters email and password. Is the password correct? If yes, we issue a session.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/1730517a92c793c4.mp4">
+<aside class="notes" data-markdown="">If not, we count the failure. Is it the third one? If yes, we lock the account.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/6f158767bd101356.mp4">
+<aside class="notes" data-markdown="">If not, we loop back and let the user try again. Every path ends at an End.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/b46cf35bfce4f0fd.mp4">
+<aside class="notes" data-markdown="">Notice the overlap with the state diagram. The flowchart shows steps, the state diagram shows where we end up.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/b2a49fcb56086248.mp4">
+<aside class="notes" data-markdown="">Whatever the type, our main book gives guidelines for any diagram. Here they are, as a checklist.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/a52d79256f053506.mp4">
+<aside class="notes" data-markdown="">Titles on every element. Lines whose meaning is clear, for example solid for calls and dashed for async.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/9711d7aa3a42cb77.mp4">
+<aside class="notes" data-markdown="">Shapes used consistently. Labels on every element and line.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/18dcce9e6d8f0bf2.mp4">
+<aside class="notes" data-markdown="">Color to tell things apart, but never as the only signal. And a key that explains every symbol.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/241b7b34d9431431.mp4">
+<aside class="notes" data-markdown="">Standards help readers too. The book discusses UML, C4 and ArchiMate.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/14f372bfabd9382e.mp4">
+<aside class="notes" data-markdown="">In the real world, diagrams rot when they live in a drawing tool. Mermaid keeps them as text.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/05e967cc0ef698dc.mp4">
+<aside class="notes" data-markdown="">This state diagram text was generated from the same table we replayed. Code and picture cannot drift.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/bcf30e51d72f0d89.mp4">
+<aside class="notes" data-markdown="">Put it in a Markdown file. GitHub draws it, and changes to it are reviewed in pull requests.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/87524b962458a1e1.mp4">
+<aside class="notes" data-markdown="">Mermaid supports every type in this lesson. It also has gantt charts, pie charts, git graphs and more.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/0e209ffb480f8db7.mp4">
+<aside class="notes" data-markdown="">Back to our cost model. The everything diagram makes every reader scan 49 elements.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/9e7865cd5c1c0f0f.mp4">
+<aside class="notes" data-markdown="">Each focused diagram has 5 to 18. All of them are about the question asked.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/dc4abf870fc4d446.mp4">
+<aside class="notes" data-markdown="">Let us summarize what we learned.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/3a95c07b0774a04c.mp4">
+<aside class="notes" data-markdown="">First, a diagram is judged by how fast a reader can answer one question with it.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/a7251d77decb7fa0.mp4">
+<aside class="notes" data-markdown="">Second, class, object and ER diagrams show structure. Sequence, state and flowcharts show behavior.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/3639b0d24ce8dc22.mp4">
+<aside class="notes" data-markdown="">Third, every diagram needs a title, labeled lines, consistent shapes and a key.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/b6821e57baed7b81.mp4">
+<aside class="notes" data-markdown="">Fourth, keep diagrams as text, like Mermaid, so they live and change next to the code.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="diagrams_assets/2f65dc902b62393d.mp4">
+<aside class="notes" data-markdown="">That is all for this lesson. Write down one question and bring it to the next session.
+
+Prompts if the room is quiet: Which diagram answers: what happens when a session expires during checkout? When is a flowchart better than a state diagram, and the other way around? Which diagrams of your project could be generated from code?</aside>
+</section>
+</div>
+</div>
+<script src="diagrams_assets/reveal.js"></script>
+<script src="diagrams_assets/notes.js"></script>
+<!-- To include plugins, see: https://revealjs.com/plugins/ -->
+<script src="diagrams_assets/markdown.js"></script>
+<!-- <script src="index.js"></script> -->
+<script>
+      Reveal.initialize({
+        /// The list of RevealJS plugins.
+        plugins: [ RevealMarkdown, RevealNotes ],
+        // The "normal" size of the presentation, aspect ratio will
+        // be preserved when the presentation is scaled to fit different
+        // resolutions. Can be specified using percentage units.
+        width: '100%',
+        height: '100%',
+        // Factor of the display size that should remain empty around
+        // the content
+        margin: 0.04,
+        // Bounds for smallest/largest possible scale to apply to content
+        minScale: 0.2,
+        maxScale: 2.0,
+        // Display presentation control arrows
+        controls: false,
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: true,
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'bottom-right',
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+        // Display a presentation progress bar
+        progress: false,
+        // Display the page number of the current slide
+        // - true:    Show slide number
+        // - false:   Hide slide number
+        //
+        // Can optionally be set as a string that specifies the number formatting:
+        // - "h.v":   Horizontal . vertical slide number (default)
+        // - "h/v":   Horizontal / vertical slide number
+        // - "c":   Flattened slide number
+        // - "c/t":   Flattened slide number / total slides
+        //
+        // Alternatively, you can provide a function that returns the slide
+        // number for the current slide. The function should take in a slide
+        // object and return an array with one string [slideNumber] or
+        // three strings [n1,delimiter,n2]. See #formatSlideNumber().
+        slideNumber: false,
+        // Can be used to limit the contexts in which the slide number appears
+        // - "all":      Always show the slide number
+        // - "print":    Only when printing to PDF
+        // - "speaker":  Only in the speaker view
+        showSlideNumber: 'all',
+        // Use 1 based indexing for # links to match slide number (default is zero
+        // based)
+        hashOneBasedIndex: false,
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: false,
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: false,
+        // Enable support for jump-to-slide navigation shortcuts
+        jumpToSlide: true,
+        // Push each slide change to the browser history.  Implies `hash: true`
+        history: false,
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+        // Optional function that blocks keyboard events when retuning false
+        //
+        // If you set this to 'focused', we will only capture keyboard events
+        // for embedded decks when they are in focus
+        keyboardCondition: null,
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+        // Enable the slide overview mode
+        overview: true,
+        // Vertical centering of slides
+        center: true,
+        // Enables touch navigation on devices with touch input
+        touch: true,
+        // Loop the presentation
+        loop: false,
+        // Change the presentation direction to be RTL
+        rtl: false,
+        // Changes the behavior of our navigation directions.
+        //
+        // "default"
+        // Left/right arrow keys step between horizontal slides, up/down
+        // arrow keys step between vertical slides. Space key steps through
+        // all slides (both horizontal and vertical).
+        //
+        // "linear"
+        // Removes the up/down arrows. Left/right arrows step through all
+        // slides (both horizontal and vertical).
+        //
+        // "grid"
+        // When this is enabled, stepping left/right from a vertical stack
+        // to an adjacent vertical stack will land you at the same vertical
+        // index.
+        //
+        // Consider a deck with six slides ordered in two vertical stacks:
+        // 1.1    2.1
+        // 1.2    2.2
+        // 1.3    2.3
+        //
+        // If you're on slide 1.3 and navigate right, you will normally move
+        // from 1.3 -> 2.1. If "grid" is used, the same navigation takes you
+        // from 1.3 -> 2.3.
+        navigationMode: 'default',
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+        // Turns fragments on and off globally
+        fragments: true,
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: true,
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+        // Flags if we should show a help overlay when the question-mark
+        // key is pressed
+        help: true,
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+        // Global override for autolaying embedded media (video/audio/iframe)
+        // - null:   Media will only autoplay if data-autoplay is present
+        // - true:   All media will autoplay, regardless of individual setting
+        // - false:  No media will autoplay, regardless of individual setting
+        autoPlayMedia: null,
+        // Global override for preloading lazy-loaded iframes
+        // - null:   Iframes with data-src AND data-preload will be loaded when within
+        //           the viewDistance, iframes with only data-src will be loaded when visible
+        // - true:   All iframes with data-src will be loaded when within the viewDistance
+        // - false:  All iframes with data-src will be loaded only when visible
+        preloadIframes: null,
+        // Can be used to globally disable auto-animation
+        autoAnimate: true,
+        // Optionally provide a custom element matcher that will be
+        // used to dictate which elements we can animate between.
+        autoAnimateMatcher: null,
+        // Default settings for our auto-animate transitions, can be
+        // overridden per-slide or per-element via data arguments
+        autoAnimateEasing: 'ease',
+        autoAnimateDuration: 1.0,
+        autoAnimateUnmatched: true,
+        // CSS properties that can be auto-animated. Position & scale
+        // is matched separately so there's no need to include styles
+        // like top/right/bottom/left, width/height or margin.
+        autoAnimateStyles: ['opacity', 'color', 'background-color', 'padding', 'font-size', 'line-height', 'letter-spacing', 'border-width', 'border-color', 'border-radius', 'outline', 'outline-offset'],
+        // Controls automatic progression to the next slide
+        // - 0:      Auto-sliding only happens if the data-autoslide HTML attribute
+        //           is present on the current slide or fragment
+        // - 1+:     All slides will progress automatically at the given interval
+        // - false:  No auto-sliding, even if data-autoslide is present
+        autoSlide: 0,
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+        // Use this method for navigation when auto-sliding (defaults to navigateNext)
+        autoSlideMethod: null,
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+        // Opens links in an iframe preview overlay
+        // Add `data-preview-link` and `data-preview-link="false"` to customize each link
+        // individually
+        previewLinks: false,
+        // Exposes the reveal.js API through window.postMessage
+        postMessage: true,
+        // Dispatches all reveal.js events to the parent window through postMessage
+        postMessageEvents: false,
+        // Focuses body when page changes visibility to ensure keyboard shortcuts work
+        focusBodyOnPageVisibilityChange: true,
+        // Transition style
+        transition: 'none', // none/fade/slide/convex/concave/zoom
+        // Transition speed
+        transitionSpeed: 'default', // default/fast/slow
+        // Transition style for full page slide backgrounds
+        backgroundTransition: 'none', // none/fade/slide/convex/concave/zoom
+        // The maximum number of pages a single slide can expand onto when printing
+        // to PDF, unlimited by default
+        pdfMaxPagesPerSlide: Number.POSITIVE_INFINITY,
+        // Prints each fragment on a separate slide
+        pdfSeparateFragments: true,
+        // Offset used to reduce the height of content within exported PDF pages.
+        // This exists to account for environment differences based on how you
+        // print to PDF. CLI printing options, like phantomjs and wkpdf, can end
+        // on precisely the total height of the document whereas in-browser
+        // printing has to end one pixel before.
+        pdfPageHeightOffset: -1,
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+        // The display mode that will be used to show slides
+        display: 'block',
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000
+      });
+      // Override SPACE to play / pause the video
+      Reveal.addKeyBinding(
+        {
+          keyCode: 32,
+          key: 'SPACE',
+          description: 'Play / pause video'
+        },
+        () => {
+          var currentVideos = Reveal.getCurrentSlide().slideBackgroundContentElement.getElementsByTagName("video");
+          if (currentVideos.length > 0) {
+            if (currentVideos[0].paused == true) currentVideos[0].play();
+            else currentVideos[0].pause();
+          } else {
+            Reveal.next();
+          }
+        }
+      );
+    </script>
+</body>
+</html>

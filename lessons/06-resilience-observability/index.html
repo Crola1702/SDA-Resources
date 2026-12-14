@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resilience and observability: study guide</title>
+<style>
+body { font-family: system-ui, sans-serif; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; color: #1d2329; }
+a { color: #0b5cad; }
+img, video { max-width: 100%; border-radius: 6px; }
+video { width: 100%; background: #000; }
+pre { background: #f3f5f7; padding: .8rem; overflow-x: auto; border-radius: 6px; }
+code { font-size: .92em; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid #d0d7de; padding: .35rem .6rem; text-align: left; }
+.links { display: flex; gap: 1.2rem; flex-wrap: wrap; margin: .6rem 0 1.4rem; }
+</style>
+</head>
+<body>
+<p><a href="../../">SDA Resources</a></p>
+<video controls preload="metadata" src="resilience-observability.mp4"></video>
+<div class="links"><a href="slides/">Open the slides</a> <a href="resilience-observability.mp4" download>Download the video</a></div>
+<h1 id="resilience-and-observability-study-guide">Resilience and
+observability: study guide</h1>
+<p>The guide follows the arc of the video: a slow checkout with a cost
+model, designing for failure (fault tolerance versus high availability,
+redundancy, cascading failure, fault tolerance strategies), monitoring
+versus observability, the three telemetry signals, finding the slow span
+in code, and SLOs with error budgets.</p>
+<h2 id="1-the-problem-and-the-cost-model">1. The problem and the cost
+model</h2>
+<p>At 9 pm some users say checkout is slow. Not all of them, only some.
+Every service looks green and nobody knows where to look.</p>
+<blockquote>
+<p><strong>cost = minutes until we find and fix the cause.</strong></p>
+</blockquote>
+<p>Two skills cut that cost: <strong>resilience</strong> keeps the
+system working when parts fail; <strong>observability</strong> shows
+what is going on inside.</p>
+<p><img src="images/01-problem.png"
+alt="Checkout is slow, and nobody knows why" /></p>
+<h2 id="2-design-for-failure-fault-tolerance-vs-high-availability">2.
+Design for failure: fault tolerance vs high availability</h2>
+<p>Cloud Native Patterns: in the cloud, failure is the rule, not the
+exception, so we design for it.</p>
+<ul>
+<li><strong>Fault tolerance:</strong> users notice nothing; the fault is
+hidden completely (for example, an active replica takes over
+transparently).</li>
+<li><strong>High availability:</strong> short interruptions are
+accepted, as long as the system recovers quickly.</li>
+</ul>
+<p>Availability is counted in nines:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Availability</th>
+<th>Downtime per year</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>99 %</td>
+<td>3.65 days</td>
+</tr>
+<tr class="even">
+<td>99.9 %</td>
+<td>8.76 hours</td>
+</tr>
+<tr class="odd">
+<td>99.99 %</td>
+<td>52.6 minutes</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Redundancy buys nines.</strong> Two independent replicas at
+99 % fail together only 0.01 x 0.01 of the time: 1 - 0.0001 =
+<strong>99.99 %</strong> (simplified: independent failures).</p>
+<p><img src="images/02-ft-ha.png"
+alt="Fault tolerance, high availability and the nines" /></p>
+<h2 id="3-cascading-failure-and-fault-tolerance-strategies">3. Cascading
+failure and fault tolerance strategies</h2>
+<p>Redundancy has a trap. Four replicas share the load at <strong>70
+%</strong> of capacity each. One dies: its load moves to the other
+three, now at <strong>93 %</strong>. Under that pressure a second one
+fails, and the last two would need <strong>140 %</strong>: they fall
+over too. Each failure makes the next more likely.</p>
+<p>Strategies that stop the spread:</p>
+<ul>
+<li><strong>Timeouts:</strong> never wait forever.</li>
+<li><strong>Bulkheads:</strong> separate pools of threads or
+connections, so one slow part cannot sink everything.</li>
+<li><strong>Fallbacks / graceful degradation:</strong> a cached or
+simpler answer instead of an error page.</li>
+<li><strong>Load shedding:</strong> under overload, reject some work
+early and fast so the rest is served well.</li>
+<li>Plus the patterns from lesson 05: circuit breakers, retries with
+backoff and jitter, rate limiting, health checks.</li>
+</ul>
+<p><img src="images/03-cascade.png" alt="Cascading failure" /> <img
+src="images/04-strategies.png" alt="Fault tolerance strategies" /></p>
+<h2 id="4-monitoring-vs-observability">4. Monitoring vs
+observability</h2>
+<ul>
+<li><strong>Monitoring</strong> answers questions you knew to ask in
+advance: dashboards and alerts on error rate, CPU, latency ("is the
+error rate high?").</li>
+<li><strong>Observability</strong> lets you ask new questions nobody
+predicted, by exploring rich telemetry ("why only these users?").</li>
+</ul>
+<p>Our dashboards were green because the question was new. That is why
+we need observability.</p>
+<p><img src="images/05-monitoring.png"
+alt="Monitoring versus observability" /></p>
+<h2 id="5-the-three-signals">5. The three signals</h2>
+<p><strong>Logs.</strong> One structured event per line, with named
+fields instead of free text, so a machine can search and filter it:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span><span class="dt">&quot;level&quot;</span><span class="fu">:</span> <span class="st">&quot;warn&quot;</span><span class="fu">,</span> <span class="dt">&quot;msg&quot;</span><span class="fu">:</span> <span class="st">&quot;payment slow&quot;</span><span class="fu">,</span> <span class="dt">&quot;trace_id&quot;</span><span class="fu">:</span> <span class="st">&quot;a1f3&quot;</span><span class="fu">,</span> <span class="dt">&quot;user&quot;</span><span class="fu">:</span> <span class="dv">1042</span><span class="fu">,</span> <span class="dt">&quot;ms&quot;</span><span class="fu">:</span> <span class="dv">2010</span><span class="fu">}</span></span></code></pre></div>
+<p>The <strong>trace id</strong> joins the line to everything else in
+the same request.</p>
+<p><strong>Metrics.</strong> Numbers measured over time. The SRE book's
+<strong>four golden signals</strong>: latency, traffic, errors,
+saturation. Watch <strong>percentiles, not averages</strong>: 100
+requests, 95 at 100 ms and 5 at 2,000 ms give an average of <strong>195
+ms</strong> (it describes nobody), a median (p50) of <strong>100
+ms</strong>, and a p99 of <strong>2,000 ms</strong> (real users
+waiting). Cloud Native Patterns 11.2 covers pulling and pushing
+metrics.</p>
+<p><strong>Traces.</strong> A trace follows one request through every
+service. Each step is a <strong>span</strong> with a start and a
+duration; spans nest (checkout calls orders, orders calls payments).
+Every call passes the trace id along in its headers, so spans from
+different services join into one picture. <strong>OpenTelemetry</strong>
+is the vendor-neutral open standard to produce logs, metrics and traces;
+backends such as Zipkin or Jaeger display traces.</p>
+<p><img src="images/06-logs.png" alt="Structured logs" /> <img
+src="images/07-percentiles.png" alt="Percentiles, not averages" /> <img
+src="images/08-trace.png" alt="A distributed trace" /></p>
+<h2 id="6-finding-the-slow-span-self-time">6. Finding the slow span:
+self time</h2>
+<p>The longest bar is checkout, but checkout mostly waits for the spans
+inside it. What matters is <strong>self time</strong>: a span's duration
+minus the time spent in its children.</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> self_time(spans):</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    own <span class="op">=</span> {name: ms <span class="cf">for</span> name, parent, ms <span class="kw">in</span> spans}</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> name, parent, ms <span class="kw">in</span> spans:</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> parent:</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>            own[parent] <span class="op">-=</span> ms</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> own</span></code></pre></div>
+<table>
+<thead>
+<tr class="header">
+<th>Span</th>
+<th>Duration</th>
+<th>Self time</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>checkout</td>
+<td>1200 ms</td>
+<td>100 ms</td>
+</tr>
+<tr class="even">
+<td>orders</td>
+<td>1100 ms</td>
+<td>70 ms</td>
+</tr>
+<tr class="odd">
+<td>inventory</td>
+<td>80 ms</td>
+<td>80 ms</td>
+</tr>
+<tr class="even">
+<td>payments</td>
+<td>950 ms</td>
+<td>80 ms</td>
+</tr>
+<tr class="odd">
+<td>fraud</td>
+<td>870 ms</td>
+<td><strong>870 ms</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The fraud check is the slow span. In the story, its log lines (found
+by the same trace id) show a slow call for some card types, which is why
+only some users are affected.</p>
+<p><img src="images/09-self-time.png" alt="Self time in code" /></p>
+<h2 id="7-slos-and-error-budgets">7. SLOs and error budgets</h2>
+<p>From the SRE book:</p>
+<ul>
+<li><strong>SLI</strong> (indicator): what we measure, as users feel it.
+Example: the share of checkouts faster than 1 s.</li>
+<li><strong>SLO</strong> (objective): the target, for example
+<strong>99.9 %</strong> over 30 days.</li>
+<li><strong>Error budget:</strong> what is left, <strong>0.1 %</strong>.
+100 % is the wrong target: users cannot tell the difference and it costs
+too much.</li>
+</ul>
+<p>With 2,000,000 checkouts a month the budget is <strong>2,000</strong>
+failed checkouts (in time terms, 0.1 % of 30 days is 43.2 minutes). One
+bad deploy that fails 1,500 checkouts spends <strong>75 %</strong> of
+the month's budget in one evening. The rule replaces the argument:
+budget left, ship features; budget gone, slow down and fix
+reliability.</p>
+<p><img src="images/10-slo.png" alt="SLO and error budget" /></p>
+<h2 id="self-check">Self-check</h2>
+<ol type="1">
+<li>What is the difference between fault tolerance and high
+availability? Give an example of each.</li>
+<li>How much downtime per 30 days does 99.95 % allow? And per year?</li>
+<li>Five replicas run at 60 % each. How many can fail before the
+survivors pass 100 %?</li>
+<li>Name four fault tolerance strategies and the failure each one
+contains.</li>
+<li>Why can monitoring miss a problem that observability finds? Use the
+slow checkout as the example.</li>
+<li>1,000 requests: 980 at 50 ms and 20 at 3 s. Compute the average, the
+median and the p99. Which one would you alert on?</li>
+<li>Compute the self time of each span: a (500 ms) calls b (300 ms) and
+c (150 ms); b calls d (250 ms).</li>
+<li>Your SLO is 99.5 % over 30 days with 400,000 requests. How big is
+the error budget, and what should the team do when it is spent?</li>
+</ol>
+
+</body>
+</html>

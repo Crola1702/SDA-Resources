@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Manim Slides</title>
+<link href="resilience-observability_assets/reveal.css" rel="stylesheet"/>
+<link href="resilience-observability_assets/black.css" rel="stylesheet"/>
+<!-- Theme used for syntax highlighting of code -->
+<!-- <link rel="stylesheet" href="lib/css/zenburn.css"> -->
+<link href="resilience-observability_assets/zenburn.css" rel="stylesheet"/>
+<!-- <link rel="stylesheet" href="index.css"> -->
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/482c7a13614f986c.mp4" data-background-video-muted="">
+<aside class="notes" data-markdown="">Welcome. This lesson is about resilience and observability: surviving failures, and seeing them.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/598c5a6cdf07faec.mp4">
+<aside class="notes" data-markdown="">Here is our problem. It is nine in the evening, and some users say checkout is slow.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/b960ca47a0d70800.mp4">
+<aside class="notes" data-markdown="">Not all users, only some. Every service looks green, and nobody knows where to look.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/d330db53419c7b6a.mp4">
+<aside class="notes" data-markdown="">Our cost model is the number of minutes until we find and fix the cause. Every minute, users leave.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/33b1c3d5e9aa75a8.mp4">
+<aside class="notes" data-markdown="">Two skills cut that cost. Resilience keeps the system working when parts fail. Observability shows us why.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/68fb2e6cb8dbe528.mp4">
+<aside class="notes" data-markdown="">Cloud Native Patterns starts from one idea: in the cloud, failure is the rule, not the exception. So we design for it.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/129786a1e3b96f8d.mp4">
+<aside class="notes" data-markdown="">Fault tolerance means users notice nothing. A fault happens, and the system hides it completely.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/22e964f8c1eda48f.mp4">
+<aside class="notes" data-markdown="">High availability is weaker. Short interruptions are accepted, as long as the system recovers quickly.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/fb99d4f7c959b6ee.mp4">
+<aside class="notes" data-markdown="">Availability is counted in nines. 99 percent sounds good, but it is more than three and a half days down per year.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/eed9608701fabaaf.mp4">
+<aside class="notes" data-markdown="">Three nines is under nine hours a year. Four nines is under an hour.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/57308675c089f9dd.mp4">
+<aside class="notes" data-markdown="">Redundancy is how we buy nines. Two independent copies at 99 percent fail together only one time in ten thousand.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/c0871d636a8a2ace.mp4">
+<aside class="notes" data-markdown="">Redundancy has a trap. Four replicas share the load, each at 70 percent of its capacity.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/1bbd35a542f31791.mp4">
+<aside class="notes" data-markdown="">One replica dies. Its load moves to the other three, and each now runs at 93 percent.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/275247ab67026cb3.mp4">
+<aside class="notes" data-markdown="">Under that pressure a second one fails. The last two would need 140 percent. They fall over too.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/2451baf1c44ca759.mp4">
+<aside class="notes" data-markdown="">That is a cascading failure. Each failure makes the next one more likely, until everything is down.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/f81e18435dbc0943.mp4">
+<aside class="notes" data-markdown="">Release It and the SRE book give us ways to stop the spread. Timeouts, so no caller waits forever.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/9621b42ba2848c57.mp4">
+<aside class="notes" data-markdown="">Bulkheads, like the walls in a ship. Separate pools of threads or connections, so one slow part cannot sink all.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/24e7da3ba0d15ef6.mp4">
+<aside class="notes" data-markdown="">Fallbacks, to degrade gracefully. Show cached recommendations instead of an error page.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/957682c89596b3ba.mp4">
+<aside class="notes" data-markdown="">And load shedding. Under overload, reject some requests early and fast, so the rest still get served.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/77c95457e5d77731.mp4">
+<aside class="notes" data-markdown="">Back to our slow checkout. Resilience keeps it running, but we still have to find out why it is slow.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/485bd2fc4e8e748b.mp4">
+<aside class="notes" data-markdown="">Monitoring answers questions we knew to ask in advance. Dashboards and alerts on the error rate or the CPU.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/d9ecb1c9fbcb8a78.mp4">
+<aside class="notes" data-markdown="">Observability lets us ask new questions, ones nobody predicted. For example, why only these users?</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/db47cfe6f3f0faf5.mp4">
+<aside class="notes" data-markdown="">Our dashboards were all green, because nobody had asked this question before. We need observability.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/03b8a0a83d3c27a0.mp4">
+<aside class="notes" data-markdown="">Observability is built from telemetry, and there are three kinds. The first is logs.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/607edcc1bbd3470a.mp4">
+<aside class="notes" data-markdown="">A good log line is structured, with named fields instead of free text, so a machine can search it.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/10a5d6783771f693.mp4">
+<aside class="notes" data-markdown="">It also carries the trace id of the request. Hold on to that, it will join our three signals together.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/32f5ddf37cda9e19.mp4">
+<aside class="notes" data-markdown="">The second kind is metrics: numbers measured over time. The SRE book names four golden signals.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/b28009032a97f0c1.mp4">
+<aside class="notes" data-markdown="">Latency, traffic, errors, and saturation, which means how full the system is.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/e8ab4abec879c2a9.mp4">
+<aside class="notes" data-markdown="">Latency needs care. Here are 100 checkout requests. Most take 100 milliseconds, five take two seconds.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/bc0ad2e3c5d33fa4.mp4">
+<aside class="notes" data-markdown="">The average is 195 milliseconds. It looks fine, and it describes nobody.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/8762a254993b84a5.mp4">
+<aside class="notes" data-markdown="">Percentiles tell the truth. The median is 100, but the 99th percentile is 2000 milliseconds.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/8461e846afcf6894.mp4">
+<aside class="notes" data-markdown="">Those slow requests are real users waiting. Always watch the tail, not the average.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/79995c6b6e260dd6.mp4">
+<aside class="notes" data-markdown="">The third kind is distributed traces. A trace follows one request through every service it touches.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/09d8f3be7bdf0298.mp4">
+<aside class="notes" data-markdown="">Each step is a span, with a start and a duration. Spans nest: checkout calls orders, orders calls payments.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/e391ffc8932d5016.mp4">
+<aside class="notes" data-markdown="">Every call passes the trace id along in its headers. That is how spans from different services join into one picture.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/40502ea42a1fb09f.mp4">
+<aside class="notes" data-markdown="">OpenTelemetry is the open standard to produce all three signals. Tools like Zipkin or Jaeger display the traces.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/88c72fe4bbc77c1a.mp4">
+<aside class="notes" data-markdown="">So which span is to blame? The longest bar is checkout, but checkout mostly waits for the spans inside it.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/a30c60973f1f0acc.mp4">
+<aside class="notes" data-markdown="">What we want is self time: a span's duration minus the time spent in its children.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/4eacdb7ac9c1f38a.mp4">
+<aside class="notes" data-markdown="">We start with every span's own duration.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/2ae888a53ddf1a45.mp4">
+<aside class="notes" data-markdown="">Next span: checkout, 1200 milliseconds.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/9f67d5f1a41430a1.mp4">
+<aside class="notes" data-markdown="">Checkout has no parent, so nothing to subtract.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/008eaa9ad1a37c88.mp4">
+<aside class="notes" data-markdown="">Next span: orders, 1100 milliseconds.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/4a8401555c805a38.mp4">
+<aside class="notes" data-markdown="">So checkout loses 1100 milliseconds of self time, down to 100.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/172d21c18ac7a2c3.mp4">
+<aside class="notes" data-markdown="">Next span: inventory, 80 milliseconds.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/429cc010a89db867.mp4">
+<aside class="notes" data-markdown="">So orders loses 80 milliseconds of self time, down to 1020.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/ae691556daa88fe2.mp4">
+<aside class="notes" data-markdown="">Next span: payments, 950 milliseconds.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/bc47e6039155248d.mp4">
+<aside class="notes" data-markdown="">So orders loses 950 milliseconds of self time, down to 70.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/7adbbbca0d6c2629.mp4">
+<aside class="notes" data-markdown="">Next span: fraud, 870 milliseconds.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/1b039afb9caa8a79.mp4">
+<aside class="notes" data-markdown="">So payments loses 870 milliseconds of self time, down to 80.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/95eecaaa76c989df.mp4">
+<aside class="notes" data-markdown="">No spans are left, so the loop ends.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/99f0ab9db1c4b268.mp4">
+<aside class="notes" data-markdown="">The result: fraud has 870 milliseconds of self time. Every other span has under 101.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/de07aeca6da5a119.mp4">
+<aside class="notes" data-markdown="">The fraud check is our slow span. Its trace logs show a slow call for some card types, which is why only some users.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/611f4bde5f8214c2.mp4">
+<aside class="notes" data-markdown="">Last question: how reliable is reliable enough? The SRE book answers with service level objectives.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/bc89c646c7911a96.mp4">
+<aside class="notes" data-markdown="">An indicator measures what users feel, like the share of checkouts faster than one second. The objective is a target, 99.9 percent.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/4d1f5012220f037e.mp4">
+<aside class="notes" data-markdown="">Whatever is left is the error budget. A hundred percent is the wrong target: users cannot tell, and it costs too much.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/aed6182cd56b34c5.mp4">
+<aside class="notes" data-markdown="">With 2,000,000 checkouts a month, the budget is 2,000 failed checkouts.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/3af7acfaa993b17e.mp4">
+<aside class="notes" data-markdown="">One bad deploy fails 1,500 of them. Three quarters of the month's budget is gone in one evening.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/68455c373b81261c.mp4">
+<aside class="notes" data-markdown="">Now the team has a rule, not an argument. Budget left, ship features. Budget gone, slow down and fix reliability.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/c8e1bdcf1a36815f.mp4">
+<aside class="notes" data-markdown="">Let us summarize what we learned.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/881ba78d1d2ca189.mp4">
+<aside class="notes" data-markdown="">First, failure is normal. Add redundancy, and stop one failure from spreading to the rest.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/2224531aa24a9660.mp4">
+<aside class="notes" data-markdown="">Second, monitoring answers the questions you knew to ask. Observability lets you ask new ones.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/b667664b2003de05.mp4">
+<aside class="notes" data-markdown="">Third, use logs, metrics and traces together, joined by one trace id.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/805a64950ffc3160.mp4">
+<aside class="notes" data-markdown="">Fourth, an SLO and its error budget tell the team when to ship and when to slow down.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="resilience-observability_assets/8f683a0387a57631.mp4">
+<aside class="notes" data-markdown="">That is all for this lesson. Write down one question and bring it to the next session.
+
+Prompts if the room is quiet: Which failure in your system would cascade, and what would stop it? Could you find the slowest service of one request in your system today? How? What SLO would you set for your main user journey, and who should agree to it?</aside>
+</section>
+</div>
+</div>
+<script src="resilience-observability_assets/reveal.js"></script>
+<script src="resilience-observability_assets/notes.js"></script>
+<!-- To include plugins, see: https://revealjs.com/plugins/ -->
+<script src="resilience-observability_assets/markdown.js"></script>
+<!-- <script src="index.js"></script> -->
+<script>
+      Reveal.initialize({
+        /// The list of RevealJS plugins.
+        plugins: [ RevealMarkdown, RevealNotes ],
+        // The "normal" size of the presentation, aspect ratio will
+        // be preserved when the presentation is scaled to fit different
+        // resolutions. Can be specified using percentage units.
+        width: '100%',
+        height: '100%',
+        // Factor of the display size that should remain empty around
+        // the content
+        margin: 0.04,
+        // Bounds for smallest/largest possible scale to apply to content
+        minScale: 0.2,
+        maxScale: 2.0,
+        // Display presentation control arrows
+        controls: false,
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: true,
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'bottom-right',
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+        // Display a presentation progress bar
+        progress: false,
+        // Display the page number of the current slide
+        // - true:    Show slide number
+        // - false:   Hide slide number
+        //
+        // Can optionally be set as a string that specifies the number formatting:
+        // - "h.v":   Horizontal . vertical slide number (default)
+        // - "h/v":   Horizontal / vertical slide number
+        // - "c":   Flattened slide number
+        // - "c/t":   Flattened slide number / total slides
+        //
+        // Alternatively, you can provide a function that returns the slide
+        // number for the current slide. The function should take in a slide
+        // object and return an array with one string [slideNumber] or
+        // three strings [n1,delimiter,n2]. See #formatSlideNumber().
+        slideNumber: false,
+        // Can be used to limit the contexts in which the slide number appears
+        // - "all":      Always show the slide number
+        // - "print":    Only when printing to PDF
+        // - "speaker":  Only in the speaker view
+        showSlideNumber: 'all',
+        // Use 1 based indexing for # links to match slide number (default is zero
+        // based)
+        hashOneBasedIndex: false,
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: false,
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: false,
+        // Enable support for jump-to-slide navigation shortcuts
+        jumpToSlide: true,
+        // Push each slide change to the browser history.  Implies `hash: true`
+        history: false,
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+        // Optional function that blocks keyboard events when retuning false
+        //
+        // If you set this to 'focused', we will only capture keyboard events
+        // for embedded decks when they are in focus
+        keyboardCondition: null,
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+        // Enable the slide overview mode
+        overview: true,
+        // Vertical centering of slides
+        center: true,
+        // Enables touch navigation on devices with touch input
+        touch: true,
+        // Loop the presentation
+        loop: false,
+        // Change the presentation direction to be RTL
+        rtl: false,
+        // Changes the behavior of our navigation directions.
+        //
+        // "default"
+        // Left/right arrow keys step between horizontal slides, up/down
+        // arrow keys step between vertical slides. Space key steps through
+        // all slides (both horizontal and vertical).
+        //
+        // "linear"
+        // Removes the up/down arrows. Left/right arrows step through all
+        // slides (both horizontal and vertical).
+        //
+        // "grid"
+        // When this is enabled, stepping left/right from a vertical stack
+        // to an adjacent vertical stack will land you at the same vertical
+        // index.
+        //
+        // Consider a deck with six slides ordered in two vertical stacks:
+        // 1.1    2.1
+        // 1.2    2.2
+        // 1.3    2.3
+        //
+        // If you're on slide 1.3 and navigate right, you will normally move
+        // from 1.3 -> 2.1. If "grid" is used, the same navigation takes you
+        // from 1.3 -> 2.3.
+        navigationMode: 'default',
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+        // Turns fragments on and off globally
+        fragments: true,
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: true,
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+        // Flags if we should show a help overlay when the question-mark
+        // key is pressed
+        help: true,
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+        // Global override for autolaying embedded media (video/audio/iframe)
+        // - null:   Media will only autoplay if data-autoplay is present
+        // - true:   All media will autoplay, regardless of individual setting
+        // - false:  No media will autoplay, regardless of individual setting
+        autoPlayMedia: null,
+        // Global override for preloading lazy-loaded iframes
+        // - null:   Iframes with data-src AND data-preload will be loaded when within
+        //           the viewDistance, iframes with only data-src will be loaded when visible
+        // - true:   All iframes with data-src will be loaded when within the viewDistance
+        // - false:  All iframes with data-src will be loaded only when visible
+        preloadIframes: null,
+        // Can be used to globally disable auto-animation
+        autoAnimate: true,
+        // Optionally provide a custom element matcher that will be
+        // used to dictate which elements we can animate between.
+        autoAnimateMatcher: null,
+        // Default settings for our auto-animate transitions, can be
+        // overridden per-slide or per-element via data arguments
+        autoAnimateEasing: 'ease',
+        autoAnimateDuration: 1.0,
+        autoAnimateUnmatched: true,
+        // CSS properties that can be auto-animated. Position & scale
+        // is matched separately so there's no need to include styles
+        // like top/right/bottom/left, width/height or margin.
+        autoAnimateStyles: ['opacity', 'color', 'background-color', 'padding', 'font-size', 'line-height', 'letter-spacing', 'border-width', 'border-color', 'border-radius', 'outline', 'outline-offset'],
+        // Controls automatic progression to the next slide
+        // - 0:      Auto-sliding only happens if the data-autoslide HTML attribute
+        //           is present on the current slide or fragment
+        // - 1+:     All slides will progress automatically at the given interval
+        // - false:  No auto-sliding, even if data-autoslide is present
+        autoSlide: 0,
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+        // Use this method for navigation when auto-sliding (defaults to navigateNext)
+        autoSlideMethod: null,
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+        // Opens links in an iframe preview overlay
+        // Add `data-preview-link` and `data-preview-link="false"` to customize each link
+        // individually
+        previewLinks: false,
+        // Exposes the reveal.js API through window.postMessage
+        postMessage: true,
+        // Dispatches all reveal.js events to the parent window through postMessage
+        postMessageEvents: false,
+        // Focuses body when page changes visibility to ensure keyboard shortcuts work
+        focusBodyOnPageVisibilityChange: true,
+        // Transition style
+        transition: 'none', // none/fade/slide/convex/concave/zoom
+        // Transition speed
+        transitionSpeed: 'default', // default/fast/slow
+        // Transition style for full page slide backgrounds
+        backgroundTransition: 'none', // none/fade/slide/convex/concave/zoom
+        // The maximum number of pages a single slide can expand onto when printing
+        // to PDF, unlimited by default
+        pdfMaxPagesPerSlide: Number.POSITIVE_INFINITY,
+        // Prints each fragment on a separate slide
+        pdfSeparateFragments: true,
+        // Offset used to reduce the height of content within exported PDF pages.
+        // This exists to account for environment differences based on how you
+        // print to PDF. CLI printing options, like phantomjs and wkpdf, can end
+        // on precisely the total height of the document whereas in-browser
+        // printing has to end one pixel before.
+        pdfPageHeightOffset: -1,
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+        // The display mode that will be used to show slides
+        display: 'block',
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000
+      });
+      // Override SPACE to play / pause the video
+      Reveal.addKeyBinding(
+        {
+          keyCode: 32,
+          key: 'SPACE',
+          description: 'Play / pause video'
+        },
+        () => {
+          var currentVideos = Reveal.getCurrentSlide().slideBackgroundContentElement.getElementsByTagName("video");
+          if (currentVideos.length > 0) {
+            if (currentVideos[0].paused == true) currentVideos[0].play();
+            else currentVideos[0].pause();
+          } else {
+            Reveal.next();
+          }
+        }
+      );
+    </script>
+</body>
+</html>

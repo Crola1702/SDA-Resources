@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Manim Slides</title>
+<link href="distributed-systems_assets/reveal.css" rel="stylesheet"/>
+<link href="distributed-systems_assets/black.css" rel="stylesheet"/>
+<!-- Theme used for syntax highlighting of code -->
+<!-- <link rel="stylesheet" href="lib/css/zenburn.css"> -->
+<link href="distributed-systems_assets/zenburn.css" rel="stylesheet"/>
+<!-- <link rel="stylesheet" href="index.css"> -->
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/c86668a50e8e524c.mp4" data-background-video-muted="">
+<aside class="notes" data-markdown="">Welcome. This lesson is an introduction to distributed systems, and to the patterns that make them reliable.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/1ed2b5c708c34c7f.mp4">
+<aside class="notes" data-markdown="">Why build a distributed system at all? One machine can only grow so far.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/f2471de2feabf0da.mp4">
+<aside class="notes" data-markdown="">With several machines, a copy can take over when one fails. Redundancy gives availability.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/d63462897d8b2dc3.mp4">
+<aside class="notes" data-markdown="">And as we saw in the last lesson, separate services let teams deploy on their own.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/c4ddc21c7f214f56.mp4">
+<aside class="notes" data-markdown="">Here is the price. One checkout request now crosses five services, one after the other.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/e3c0d2172a0e3f36.mp4">
+<aside class="notes" data-markdown="">Our cost model is the chance that one request succeeds. Each service alone works 99.9 percent of the time.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/40ea845ba0b708ae.mp4">
+<aside class="notes" data-markdown="">A request succeeds only if all five succeed, so the chances multiply. That gives 99.5 percent.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/c6525a68475116d6.mp4">
+<aside class="notes" data-markdown="">One service fails once in a thousand requests. The chain fails once in 200, five times as often.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/0974d5d3d89253a1.mp4">
+<aside class="notes" data-markdown="">Engineers at Sun Microsystems listed eight false beliefs about networks. They are the fallacies of distributed computing.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/91a535ad81d30300.mp4">
+<aside class="notes" data-markdown="">The network is not reliable, latency is not zero, bandwidth is limited, and the network is not safe.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/a9b030df25607fed.mp4">
+<aside class="notes" data-markdown="">The topology changes, there are many administrators, transport costs money, and networks differ.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/291759241f1fcae0.mp4">
+<aside class="notes" data-markdown="">Each pattern in this lesson exists because one of these assumptions is false.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/52e16aa16dd5ac26.mp4">
+<aside class="notes" data-markdown="">Things fail in different ways. A crash means a node simply stops.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/157510fb41cac829.mp4">
+<aside class="notes" data-markdown="">An omission means a message is lost on the way. A timing failure means the answer comes, but too late.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/87db694bd039b21a.mp4">
+<aside class="notes" data-markdown="">A Byzantine failure means a node answers wrongly, by a bug or on purpose. It is the hardest to handle.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/fe06b9a88f673d07.mp4">
+<aside class="notes" data-markdown="">Here is the key insight. From the caller, a dead service and a slow service look exactly the same.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/b821a18f56e0c12a.mp4">
+<aside class="notes" data-markdown="">The caller cannot tell them apart. So every remote call needs a timeout, or the caller waits forever.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/4bcbd5a6f99451f5.mp4">
+<aside class="notes" data-markdown="">Redundancy means many copies of the same app. A load balancer spreads requests across them.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/3008e86ecb4af8c8.mp4">
+<aside class="notes" data-markdown="">Now suppose the second copy keeps your shopping cart in its own memory. That is a stateful app.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/6033958c4bb64f1b.mp4">
+<aside class="notes" data-markdown="">Sticky sessions send you back to the same copy. But when that copy dies, your cart dies with it.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/daada6cfa5e91f36.mp4">
+<aside class="notes" data-markdown="">The fix is to keep the apps stateless. The cart moves to a backing service, here a session store.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/45df537ea982ce09.mp4">
+<aside class="notes" data-markdown="">Now any copy can serve any request, and a copy can die without losing anything.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/8bae418179bc2f7b.mp4">
+<aside class="notes" data-markdown="">Notice that the state did not disappear. It moved to a service whose whole job is to keep it safe.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/7e8ba294eec82a2e.mp4">
+<aside class="notes" data-markdown="">Copies come and go all the time. So how does checkout find a payments service to call?</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/b5aea9932b206a86.mp4">
+<aside class="notes" data-markdown="">Each copy registers itself in a registry when it starts. Callers ask the registry by name, not by address.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/fe684df3561140c2.mp4">
+<aside class="notes" data-markdown="">Checkout looks up payments, gets the current list, and picks one copy. This is client-side load balancing.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/4f5d82665cb41eb4.mp4">
+<aside class="notes" data-markdown="">When a copy dies, it drops out of the registry, and nobody has to change any configuration.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/a4b1245039aee0f2.mp4">
+<aside class="notes" data-markdown="">The simplest answer to a failed call is to try again. A retry often works, because many failures are short.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/e46b3b6dc8ba49b9.mp4">
+<aside class="notes" data-markdown="">But imagine payments is down, and every layer tries three times. The gateway calls orders three times.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/3dabc1af4ddea522.mp4">
+<aside class="notes" data-markdown="">Each of those calls payments three times. Payments gets 27 calls for one click, while it is already struggling.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/bdfe471fb0e3cf6e.mp4">
+<aside class="notes" data-markdown="">This is a retry storm. Retries meant to help now keep the failing service down.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/3f619f5d9a0b9681.mp4">
+<aside class="notes" data-markdown="">So retry in one layer only. And only retry calls that are safe to repeat, called idempotent.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/471c63f157427382.mp4">
+<aside class="notes" data-markdown="">Reading an order is safe to repeat. Charging a card twice is not, unless the request carries a unique key.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/1cda224298470b52.mp4">
+<aside class="notes" data-markdown="">Timing matters too. Say 1000 clients fail at the same moment and retry with exponential backoff.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/bcca40d7463305fe.mp4">
+<aside class="notes" data-markdown="">Backoff doubles the wait each time: 4 seconds, then 8. But all clients wait the same, so they hit together.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/878e60a8be01b362.mp4">
+<aside class="notes" data-markdown="">Jitter adds a random part to each wait. Now the busiest second gets 381 retries instead of 1000.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/b680d4393355c7cd.mp4">
+<aside class="notes" data-markdown="">The same work arrives, but as a gentle stream instead of waves. The book calls these kind clients.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/3186245957fce6be.mp4">
+<aside class="notes" data-markdown="">Retries keep calling a service that is down. A circuit breaker does the opposite. It stops calling for a while.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/19747a2bde7ea9e1.mp4">
+<aside class="notes" data-markdown="">Closed is normal: calls go through. After three failures in a row, the breaker opens.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/120d144acf8462d4.mp4">
+<aside class="notes" data-markdown="">While open, calls fail at once, without touching the sick service. That gives it time to recover.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/7eb1425e78011872.mp4">
+<aside class="notes" data-markdown="">After ten seconds the breaker goes half-open and lets one trial call through. If it works, it closes again.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/e06495658afcb240.mp4">
+<aside class="notes" data-markdown="">Here is a small breaker in code. It runs on every call, with the breaker's state kept in a dictionary.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/409dfc70e7b7e0c4.mp4">
+<aside class="notes" data-markdown="">At second zero the call fails. One failure, still closed.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/3b46054514f1be00.mp4">
+<aside class="notes" data-markdown="">At second one it fails again. Two failures.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/ef0a8e3d9e2f0781.mp4">
+<aside class="notes" data-markdown="">At second two, the third failure. The breaker opens.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/0f11a1bed3cfbad5.mp4">
+<aside class="notes" data-markdown="">At second four the breaker is open, so the call is rejected at once.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/20a44d3e76f504aa.mp4">
+<aside class="notes" data-markdown="">At second eight, still within ten seconds. Rejected again, in no time.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/bb07dad05c76e3f7.mp4">
+<aside class="notes" data-markdown="">At second thirteen it goes half-open, the trial call works, and the breaker closes.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/f3ccb7b390db2c90.mp4">
+<aside class="notes" data-markdown="">Failing fast is a feature. The caller gets an answer in no time and can show a fallback instead of hanging.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/3f1bc84d5e6910ab.mp4">
+<aside class="notes" data-markdown="">Sometimes the danger is too many callers, not a sick service. A rate limiter protects a service from overload.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/403605158b93db7f.mp4">
+<aside class="notes" data-markdown="">A token bucket holds up to 5 tokens and gets 1 new token every second. Each request takes one token.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/6c3c267a4a23bdca.mp4">
+<aside class="notes" data-markdown="">Now 8 requests arrive at once. The first 5 take the 5 tokens and go through.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/83d9bbd3a2afd045.mp4">
+<aside class="notes" data-markdown="">The other 3 find the bucket empty. They get a fast answer: 429, too many requests.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/b36f0cd4daf1649b.mp4">
+<aside class="notes" data-markdown="">Two seconds later, 2 tokens are back. Bursts are allowed up to the capacity, and the long-run rate is capped.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/9a874cb0775cec67.mp4">
+<aside class="notes" data-markdown="">Two last patterns help the platform run many copies. The first is externalized configuration.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/618d8fddb49566ff.mp4">
+<aside class="notes" data-markdown="">We build the app once, and the same build runs everywhere. Only the configuration changes, like the database address.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/19746cd6409e2738.mp4">
+<aside class="notes" data-markdown="">The Twelve-Factor App says it plainly: store configuration in the environment, never in the code. That includes secrets.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/ac6ee7079f8f441f.mp4">
+<aside class="notes" data-markdown="">The second is health checks. The platform keeps asking each copy how it is doing.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/9267e86136695a8e.mp4">
+<aside class="notes" data-markdown="">Liveness asks if the process is alive at all. If not, the platform restarts it.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/fb1647bbeae9f8cb.mp4">
+<aside class="notes" data-markdown="">Readiness asks if it can take traffic right now, for example once it has reached its database.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/b64c6da067602b60.mp4">
+<aside class="notes" data-markdown="">If not, the load balancer stops sending it requests until it is ready. Nobody gets an error in the meantime.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/27441cdcc4b930d5.mp4">
+<aside class="notes" data-markdown="">Let us summarize what we learned.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/ddd12835fe0b582f.mp4">
+<aside class="notes" data-markdown="">First, every network hop is a chance to fail, so the chances multiply. Design for failure from the start.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/ead6329ebedb826c.mp4">
+<aside class="notes" data-markdown="">Second, keep apps stateless. The state does not disappear, it moves to a backing service.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/ac780c69020bb118.mp4">
+<aside class="notes" data-markdown="">Third, retry with backoff and jitter, and only retry calls that are safe to repeat.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/aedb80e82dec1df4.mp4">
+<aside class="notes" data-markdown="">Fourth, protect the services you call with circuit breakers, rate limits and health checks.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="distributed-systems_assets/7dc651fd3e4ab628.mp4">
+<aside class="notes" data-markdown="">That is all for this lesson. Write down one question and bring it to the next session.
+
+Prompts if the room is quiet: Which of the eight fallacies has bitten your current project? Which calls in your system are safe to retry, and which are not? Where does your application keep its state today, and what happens if an instance dies?</aside>
+</section>
+</div>
+</div>
+<script src="distributed-systems_assets/reveal.js"></script>
+<script src="distributed-systems_assets/notes.js"></script>
+<!-- To include plugins, see: https://revealjs.com/plugins/ -->
+<script src="distributed-systems_assets/markdown.js"></script>
+<!-- <script src="index.js"></script> -->
+<script>
+      Reveal.initialize({
+        /// The list of RevealJS plugins.
+        plugins: [ RevealMarkdown, RevealNotes ],
+        // The "normal" size of the presentation, aspect ratio will
+        // be preserved when the presentation is scaled to fit different
+        // resolutions. Can be specified using percentage units.
+        width: '100%',
+        height: '100%',
+        // Factor of the display size that should remain empty around
+        // the content
+        margin: 0.04,
+        // Bounds for smallest/largest possible scale to apply to content
+        minScale: 0.2,
+        maxScale: 2.0,
+        // Display presentation control arrows
+        controls: false,
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: true,
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'bottom-right',
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+        // Display a presentation progress bar
+        progress: false,
+        // Display the page number of the current slide
+        // - true:    Show slide number
+        // - false:   Hide slide number
+        //
+        // Can optionally be set as a string that specifies the number formatting:
+        // - "h.v":   Horizontal . vertical slide number (default)
+        // - "h/v":   Horizontal / vertical slide number
+        // - "c":   Flattened slide number
+        // - "c/t":   Flattened slide number / total slides
+        //
+        // Alternatively, you can provide a function that returns the slide
+        // number for the current slide. The function should take in a slide
+        // object and return an array with one string [slideNumber] or
+        // three strings [n1,delimiter,n2]. See #formatSlideNumber().
+        slideNumber: false,
+        // Can be used to limit the contexts in which the slide number appears
+        // - "all":      Always show the slide number
+        // - "print":    Only when printing to PDF
+        // - "speaker":  Only in the speaker view
+        showSlideNumber: 'all',
+        // Use 1 based indexing for # links to match slide number (default is zero
+        // based)
+        hashOneBasedIndex: false,
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: false,
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: false,
+        // Enable support for jump-to-slide navigation shortcuts
+        jumpToSlide: true,
+        // Push each slide change to the browser history.  Implies `hash: true`
+        history: false,
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+        // Optional function that blocks keyboard events when retuning false
+        //
+        // If you set this to 'focused', we will only capture keyboard events
+        // for embedded decks when they are in focus
+        keyboardCondition: null,
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+        // Enable the slide overview mode
+        overview: true,
+        // Vertical centering of slides
+        center: true,
+        // Enables touch navigation on devices with touch input
+        touch: true,
+        // Loop the presentation
+        loop: false,
+        // Change the presentation direction to be RTL
+        rtl: false,
+        // Changes the behavior of our navigation directions.
+        //
+        // "default"
+        // Left/right arrow keys step between horizontal slides, up/down
+        // arrow keys step between vertical slides. Space key steps through
+        // all slides (both horizontal and vertical).
+        //
+        // "linear"
+        // Removes the up/down arrows. Left/right arrows step through all
+        // slides (both horizontal and vertical).
+        //
+        // "grid"
+        // When this is enabled, stepping left/right from a vertical stack
+        // to an adjacent vertical stack will land you at the same vertical
+        // index.
+        //
+        // Consider a deck with six slides ordered in two vertical stacks:
+        // 1.1    2.1
+        // 1.2    2.2
+        // 1.3    2.3
+        //
+        // If you're on slide 1.3 and navigate right, you will normally move
+        // from 1.3 -> 2.1. If "grid" is used, the same navigation takes you
+        // from 1.3 -> 2.3.
+        navigationMode: 'default',
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+        // Turns fragments on and off globally
+        fragments: true,
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: true,
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+        // Flags if we should show a help overlay when the question-mark
+        // key is pressed
+        help: true,
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+        // Global override for autolaying embedded media (video/audio/iframe)
+        // - null:   Media will only autoplay if data-autoplay is present
+        // - true:   All media will autoplay, regardless of individual setting
+        // - false:  No media will autoplay, regardless of individual setting
+        autoPlayMedia: null,
+        // Global override for preloading lazy-loaded iframes
+        // - null:   Iframes with data-src AND data-preload will be loaded when within
+        //           the viewDistance, iframes with only data-src will be loaded when visible
+        // - true:   All iframes with data-src will be loaded when within the viewDistance
+        // - false:  All iframes with data-src will be loaded only when visible
+        preloadIframes: null,
+        // Can be used to globally disable auto-animation
+        autoAnimate: true,
+        // Optionally provide a custom element matcher that will be
+        // used to dictate which elements we can animate between.
+        autoAnimateMatcher: null,
+        // Default settings for our auto-animate transitions, can be
+        // overridden per-slide or per-element via data arguments
+        autoAnimateEasing: 'ease',
+        autoAnimateDuration: 1.0,
+        autoAnimateUnmatched: true,
+        // CSS properties that can be auto-animated. Position & scale
+        // is matched separately so there's no need to include styles
+        // like top/right/bottom/left, width/height or margin.
+        autoAnimateStyles: ['opacity', 'color', 'background-color', 'padding', 'font-size', 'line-height', 'letter-spacing', 'border-width', 'border-color', 'border-radius', 'outline', 'outline-offset'],
+        // Controls automatic progression to the next slide
+        // - 0:      Auto-sliding only happens if the data-autoslide HTML attribute
+        //           is present on the current slide or fragment
+        // - 1+:     All slides will progress automatically at the given interval
+        // - false:  No auto-sliding, even if data-autoslide is present
+        autoSlide: 0,
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+        // Use this method for navigation when auto-sliding (defaults to navigateNext)
+        autoSlideMethod: null,
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+        // Opens links in an iframe preview overlay
+        // Add `data-preview-link` and `data-preview-link="false"` to customize each link
+        // individually
+        previewLinks: false,
+        // Exposes the reveal.js API through window.postMessage
+        postMessage: true,
+        // Dispatches all reveal.js events to the parent window through postMessage
+        postMessageEvents: false,
+        // Focuses body when page changes visibility to ensure keyboard shortcuts work
+        focusBodyOnPageVisibilityChange: true,
+        // Transition style
+        transition: 'none', // none/fade/slide/convex/concave/zoom
+        // Transition speed
+        transitionSpeed: 'default', // default/fast/slow
+        // Transition style for full page slide backgrounds
+        backgroundTransition: 'none', // none/fade/slide/convex/concave/zoom
+        // The maximum number of pages a single slide can expand onto when printing
+        // to PDF, unlimited by default
+        pdfMaxPagesPerSlide: Number.POSITIVE_INFINITY,
+        // Prints each fragment on a separate slide
+        pdfSeparateFragments: true,
+        // Offset used to reduce the height of content within exported PDF pages.
+        // This exists to account for environment differences based on how you
+        // print to PDF. CLI printing options, like phantomjs and wkpdf, can end
+        // on precisely the total height of the document whereas in-browser
+        // printing has to end one pixel before.
+        pdfPageHeightOffset: -1,
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+        // The display mode that will be used to show slides
+        display: 'block',
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000
+      });
+      // Override SPACE to play / pause the video
+      Reveal.addKeyBinding(
+        {
+          keyCode: 32,
+          key: 'SPACE',
+          description: 'Play / pause video'
+        },
+        () => {
+          var currentVideos = Reveal.getCurrentSlide().slideBackgroundContentElement.getElementsByTagName("video");
+          if (currentVideos.length > 0) {
+            if (currentVideos[0].paused == true) currentVideos[0].play();
+            else currentVideos[0].pause();
+          } else {
+            Reveal.next();
+          }
+        }
+      );
+    </script>
+</body>
+</html>

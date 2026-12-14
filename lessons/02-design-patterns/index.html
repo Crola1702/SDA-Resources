@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design patterns: study guide</title>
+<style>
+body { font-family: system-ui, sans-serif; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; color: #1d2329; }
+a { color: #0b5cad; }
+img, video { max-width: 100%; border-radius: 6px; }
+video { width: 100%; background: #000; }
+pre { background: #f3f5f7; padding: .8rem; overflow-x: auto; border-radius: 6px; }
+code { font-size: .92em; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid #d0d7de; padding: .35rem .6rem; text-align: left; }
+.links { display: flex; gap: 1.2rem; flex-wrap: wrap; margin: .6rem 0 1.4rem; }
+</style>
+</head>
+<body>
+<p><a href="../../">SDA Resources</a></p>
+<video controls preload="metadata" src="design-patterns.mp4"></video>
+<div class="links"><a href="slides/">Open the slides</a> <a href="design-patterns.mp4" download>Download the video</a></div>
+<h1 id="design-patterns-study-guide">Design patterns: study guide</h1>
+<p>The guide follows the arc of the video: a growing requirement with a
+cost model, two designs that fail, composition and the Strategy pattern
+(with traced code), the three pattern families, Inversion of Control and
+Dependency Injection, Return Early, and patterns you already use.</p>
+<h2 id="1-the-problem-and-the-cost-model">1. The problem and the cost
+model</h2>
+<p>An online shop notifies customers when an order is paid. Customers
+pick a <strong>channel</strong> (email, SMS, push) and a
+<strong>format</strong> (short, detailed). Product keeps adding channels
+and formats.</p>
+<blockquote>
+<p><strong>cost = classes we write or edit for every new
+requirement.</strong></p>
+</blockquote>
+<p><strong>Idea one: one function with a branch per
+combination.</strong> Three channels times two formats is six branches
+in a single <code>notify</code> function. Every new channel or format
+edits this one function, which everybody touches, and it only grows.</p>
+<p><img src="images/01-problem.png"
+alt="The problem and the if/elif chain" /></p>
+<p><strong>Idea two: a subclass per combination</strong>
+(<code>EmailShortNotifier</code>, <code>SmsDetailedNotifier</code>,
+...). Three channels and two formats need 6 subclasses. Add one channel
+(Slack) and one format (HTML) and you need 4 x 3 = <strong>12</strong>:
+six new classes for two small requests. The count multiplies.</p>
+<p><img src="images/02-inheritance.png"
+alt="A subclass per combination: the count multiplies" /></p>
+<h2 id="2-the-fix-composition-and-the-strategy-pattern">2. The fix:
+composition and the Strategy pattern</h2>
+<p>Two design principles:</p>
+<ul>
+<li><strong>Identify the aspects that vary and separate them from what
+stays the same</strong> (encapsulate what varies).</li>
+<li><strong>Favor composition over inheritance</strong> ("HAS-A can be
+better than IS-A"). A third principle: program to an interface, not an
+implementation.</li>
+</ul>
+<p>One <code>Notifier</code> <em>has</em> a channel and <em>has</em> a
+formatter. Each is a small object (or function) that can be swapped.
+This is the <strong>Strategy pattern</strong>: define a family of
+algorithms, encapsulate each one, and make them interchangeable.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Channels x formats</th>
+<th>Subclasses (c x f)</th>
+<th>Composition (c + f)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>3 x 2</td>
+<td>6</td>
+<td>5</td>
+</tr>
+<tr class="even">
+<td>4 x 3</td>
+<td>12</td>
+<td>7</td>
+</tr>
+<tr class="odd">
+<td>5 x 4</td>
+<td>20</td>
+<td>9</td>
+</tr>
+</tbody>
+</table>
+<p>With composition a new channel is one new class, and no existing
+class is edited.</p>
+<p><img src="images/03-strategy.png"
+alt="Composition: classes add up instead of multiplying" /></p>
+<h3 id="the-code-traced">The code, traced</h3>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Notifier:</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, channel, formatter):</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.channel <span class="op">=</span> channel</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.formatter <span class="op">=</span> formatter</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> notify(<span class="va">self</span>, order):</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>        text <span class="op">=</span> <span class="va">self</span>.formatter(order)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">self</span>.channel(text)</span></code></pre></div>
+<p>The video runs this class with <code>Notifier(email, short)</code>:
+<code>notify({"id": 42})</code> returns
+<code>"email: Order 42 paid"</code>. Then it swaps the strategy at run
+time (<code>n.channel = sms</code>), and the same call returns
+<code>"sms: Order 42 paid"</code>. The <code>Notifier</code> code did
+not change. In Python a strategy can simply be a function; in Java or C#
+it is usually an interface with one method.</p>
+<p><img src="images/04-strategy-code.png"
+alt="Tracing Notifier.notify with swapped strategies" /></p>
+<h2 id="3-three-families-of-patterns">3. Three families of patterns</h2>
+<p>The classic catalog (Gamma, Helm, Johnson and Vlissides, "Design
+Patterns", the "Gang of Four" book) sorts patterns into three
+families.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Family</th>
+<th>Question it answers</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Creational</td>
+<td>how objects are made</td>
+<td>Factory Method and Abstract Factory, Singleton, Builder</td>
+</tr>
+<tr class="even">
+<td>Structural</td>
+<td>how objects fit together</td>
+<td>Decorator, Adapter and Facade, Composite</td>
+</tr>
+<tr class="odd">
+<td>Behavioral</td>
+<td>how objects share work</td>
+<td>Strategy, Observer, Command, Iterator, State</td>
+</tr>
+</tbody>
+</table>
+<p><img src="images/05-families.png" alt="The three families" /></p>
+<p>One example per family from the video:</p>
+<ul>
+<li><strong>Factory (creational):</strong>
+<code>make_coffee("cappuccino")</code> returns a
+<code>Cappuccino</code>. The caller passes a name and gets an object;
+only the factory knows the concrete classes.</li>
+<li><strong>Adapter (structural):</strong> converts one interface into
+the one the client expects (a UK plug into an EU socket). Neither side
+changes.</li>
+<li><strong>Decorator (structural):</strong> wraps an object and keeps
+its interface, adding behavior around it:
+<code>retry(logged(email))</code> is still a channel. Behavior grows by
+stacking wrappers instead of writing subclasses.</li>
+<li><strong>Observer (behavioral):</strong> an "order paid" event is
+published to every subscriber (receipt, stock, analytics). A new
+subscriber (loyalty points) just subscribes; the order code is
+untouched.</li>
+</ul>
+<p><img src="images/06-decorator.png"
+alt="Decorator: stacking wrappers with the same interface" /></p>
+<p><img src="images/07-observer.png"
+alt="Observer: one event, many listeners" /></p>
+<h2 id="4-inversion-of-control-and-dependency-injection">4. Inversion of
+Control and Dependency Injection</h2>
+<p>If <code>Checkout</code> builds its own notifier
+(<code>self.notifier = Notifier(email, short)</code>), it is glued to
+email, and a test that runs checkout sends a real email. If it
+<strong>receives</strong> the notifier in its constructor, production
+wires the real one (<code>Checkout(Notifier(sms, short))</code>) and a
+test hands in a fake (<code>Checkout(FakeNotifier())</code>).</p>
+<p><img src="images/08-di.png"
+alt="Who creates the dependencies?" /></p>
+<p>Martin Fowler separates two ideas:</p>
+<ul>
+<li><strong>Inversion of Control (IoC)</strong> is the broad principle:
+the framework calls your code, not the other way around ("don't call us,
+we'll call you"). Callbacks, event handlers and web frameworks calling
+your handlers are all IoC.</li>
+<li><strong>Dependency Injection (DI)</strong> is one specific form of
+IoC for wiring objects: a separate assembler gives each object the
+dependencies it needs. Fowler names three styles: <strong>constructor
+injection</strong>, <strong>setter injection</strong> and
+<strong>interface injection</strong>.</li>
+<li>The alternative to DI is a <strong>Service Locator</strong>: a
+registry the object asks for its dependencies. Fowler compares both; the
+key difference is whether the object asks (locator) or is given
+(injection).</li>
+</ul>
+<p>A DI container (Spring, Guice, ...) automates the assembler, but
+plain constructor parameters are already dependency injection.</p>
+<h2 id="5-return-early">5. Return Early</h2>
+<p>Nested <code>if</code>/<code>else</code> blocks hide the main path
+deep inside the function, and each <code>else</code> ends up far from
+its <code>if</code>:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> ship(order):</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> order[<span class="st">&quot;paid&quot;</span>]:</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> order[<span class="st">&quot;in_stock&quot;</span>]:</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> order[<span class="st">&quot;address&quot;</span>]:</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>                <span class="cf">return</span> <span class="st">&quot;shipped&quot;</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>            <span class="cf">else</span>:</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>                <span class="cf">return</span> <span class="st">&quot;no address&quot;</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span>:</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="st">&quot;out of stock&quot;</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span>:</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">&quot;not paid&quot;</span></span></code></pre></div>
+<p>Return Early flips each test into a <strong>guard clause</strong>
+that returns at once. The nesting depth goes from 3 to 1, and the happy
+path is the last line at the left margin:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> ship(order):</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> order[<span class="st">&quot;paid&quot;</span>]:</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">&quot;not paid&quot;</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> order[<span class="st">&quot;in_stock&quot;</span>]:</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">&quot;out of stock&quot;</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> order[<span class="st">&quot;address&quot;</span>]:</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">&quot;no address&quot;</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="st">&quot;shipped&quot;</span></span></code></pre></div>
+<p>A refactor must not change behavior: the lesson runs both versions on
+all 8 combinations of inputs and they return the same value every
+time.</p>
+<p><img src="images/09-return-early.png"
+alt="Nested ifs versus guard clauses" /></p>
+<h2 id="6-real-world-patterns-you-already-use">6. Real world: patterns
+you already use</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Pattern</th>
+<th>Python example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Strategy</td>
+<td><code>sorted(users, key=by_age)</code>: the key function is a
+strategy</td>
+</tr>
+<tr class="even">
+<td>Iterator</td>
+<td><code>for song in playlist:</code> works on any object with
+<code>__iter__</code> and <code>__next__</code></td>
+</tr>
+<tr class="odd">
+<td>Decorator</td>
+<td><code>io.BufferedReader(io.FileIO(path))</code> adds buffering and
+keeps the file interface</td>
+</tr>
+<tr class="even">
+<td>Observer</td>
+<td><code>logger.addHandler(handler)</code>: one log call, every handler
+reacts</td>
+</tr>
+</tbody>
+</table>
+<p><img src="images/10-real-world.png"
+alt="Patterns in the Python standard library" /></p>
+<h2 id="self-check">Self-check</h2>
+<ol type="1">
+<li>With 5 channels and 4 formats, how many classes does the
+subclass-per-combination design need, and how many does composition
+need?</li>
+<li>State the three design principles from this lesson and point to
+where each appears in the <code>Notifier</code> class.</li>
+<li>Classify these patterns into the three families: Adapter, Builder,
+Command, Decorator, Iterator, Singleton.</li>
+<li>What is the difference between Decorator and Adapter? Both wrap an
+object.</li>
+<li>Explain IoC and DI in one sentence each. Is a DI container needed
+for dependency injection?</li>
+<li>Why is constructor injection easier to test than a class that
+creates its own dependencies?</li>
+<li>Rewrite a function from your own code with guard clauses. How do you
+prove that behavior did not change?</li>
+</ol>
+
+</body>
+</html>

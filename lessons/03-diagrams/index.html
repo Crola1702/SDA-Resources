@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagrams: study guide</title>
+<style>
+body { font-family: system-ui, sans-serif; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; color: #1d2329; }
+a { color: #0b5cad; }
+img, video { max-width: 100%; border-radius: 6px; }
+video { width: 100%; background: #000; }
+pre { background: #f3f5f7; padding: .8rem; overflow-x: auto; border-radius: 6px; }
+code { font-size: .92em; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid #d0d7de; padding: .35rem .6rem; text-align: left; }
+.links { display: flex; gap: 1.2rem; flex-wrap: wrap; margin: .6rem 0 1.4rem; }
+</style>
+</head>
+<body>
+<p><a href="../../">SDA Resources</a></p>
+<video controls preload="metadata" src="diagrams.mp4"></video>
+<div class="links"><a href="slides/">Open the slides</a> <a href="diagrams.mp4" download>Download the video</a></div>
+<h1 id="diagrams-study-guide">Diagrams: study guide</h1>
+<p>The guide follows the arc of the video: a teammate's five questions
+and a cost model, two ways that fail, the rule "one diagram, one
+question", the five diagram types drawn element by element, diagram
+guidelines, and diagrams as code with Mermaid.</p>
+<h2 id="1-the-problem-and-the-cost-model">1. The problem and the cost
+model</h2>
+<p>A new teammate joins and asks five questions about our account
+system:</p>
+<ol type="1">
+<li>What things exist, and how are they related?</li>
+<li>Who calls whom during a password reset?</li>
+<li>What states can an account be in?</li>
+<li>How is the data stored?</li>
+<li>What happens step by step at login?</li>
+</ol>
+<blockquote>
+<p><strong>cost = how much the reader must scan to answer one
+question.</strong></p>
+</blockquote>
+<p><strong>Idea one: a wall of text.</strong> It answers every question,
+slowly: to find who calls whom, the reader must read every sentence and
+draw the picture in their head.</p>
+<p><strong>Idea two: one diagram with everything.</strong> Classes,
+calls, states, tables and steps on one canvas: <strong>49
+elements</strong>. Whatever the question, the reader scans all 49.</p>
+<p><img src="images/01-everything.png"
+alt="One diagram with everything: 49 elements to scan" /></p>
+<h2 id="2-one-diagram-one-question">2. One diagram, one question</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Question</th>
+<th>Diagram</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>What exists, how is it related?</td>
+<td>Class diagram (object diagram for one snapshot)</td>
+</tr>
+<tr class="even">
+<td>Who calls whom, in what order?</td>
+<td>Sequence diagram</td>
+</tr>
+<tr class="odd">
+<td>What states can one thing be in?</td>
+<td>State diagram (state machine)</td>
+</tr>
+<tr class="even">
+<td>How is the data stored?</td>
+<td>Entity relationship (ER) diagram</td>
+</tr>
+<tr class="odd">
+<td>What are the steps and decisions?</td>
+<td>Flowchart (or UML activity diagram)</td>
+</tr>
+</tbody>
+</table>
+<p>Structure: class, object and ER diagrams. Behavior: sequence, state
+and flowchart.</p>
+<p><img src="images/02-one-question.png"
+alt="The rule: one diagram, one question" /></p>
+<h2 id="3-class-and-object-diagrams">3. Class and object diagrams</h2>
+<p>A <strong>class diagram</strong> draws each class as a box with three
+compartments: name, attributes, operations. Lines between classes are
+<strong>associations</strong>; the numbers at the ends are
+<strong>multiplicities</strong>: one <code>User</code> has any number
+(<code>*</code>) of <code>Session</code>s and zero or one
+(<code>0..1</code>) <code>ResetToken</code>.</p>
+<p>Other UML relationships worth knowing (not drawn in the video):
+generalization (inheritance, a hollow triangle), realization (implements
+an interface, dashed line with a hollow triangle), aggregation (hollow
+diamond), composition (filled diamond) and dependency (dashed
+arrow).</p>
+<p><img src="images/03-class.png" alt="Class diagram" /></p>
+<p>An <strong>object diagram</strong> is a snapshot of real instances at
+one moment, with their values. Names are underlined and written
+<code>object : Class</code>. Here <code>alice : User</code> is logged in
+on two devices (<code>s1</code>, <code>s2</code>).</p>
+<p><img src="images/04-object.png" alt="Object diagram" /></p>
+<h2 id="4-sequence-diagrams">4. Sequence diagrams</h2>
+<p>Participants sit in a row at the top; time flows down their dashed
+<strong>lifelines</strong>; each arrow is a <strong>message</strong>.
+Solid arrows are calls; dashed arrows are replies or asynchronous
+messages. The password reset:</p>
+<ol type="1">
+<li>User to App: forgot password (email)</li>
+<li>App to AuthService: createResetToken(email)</li>
+<li>AuthService to Mailer: sendLink(token)</li>
+<li>Mailer to User: email with the reset link (asynchronous)</li>
+<li>User to App: new password + token</li>
+<li>App to AuthService: resetPassword(token, pw)</li>
+<li>AuthService to App: ok (reply)</li>
+</ol>
+<p>UML also has activation bars (when a participant is busy) and
+combined fragments such as <code>alt</code> (if/else), <code>opt</code>
+and <code>loop</code>; Mermaid supports them too.</p>
+<p><img src="images/05-sequence.png"
+alt="Sequence diagram: password reset" /></p>
+<h2 id="5-state-diagrams">5. State diagrams</h2>
+<p>States are rounded boxes, the filled dot is the initial state, and
+arrows are <strong>transitions</strong> labeled with the event that
+causes them:</p>
+<ul>
+<li>Unverified, on "verify email", becomes Active</li>
+<li>Active, on "3rd failed login", becomes Locked</li>
+<li>Locked, on "reset password", becomes Active</li>
+<li>Active, on "close account", becomes Closed</li>
+</ul>
+<p>The video replays real events through the same transition table the
+code uses: verify email (Active), failed login (Active, 1 failure),
+failed login (Active, 2 failures), failed login (third failure: Locked),
+reset password (Active). Failed logins that do not change the state are
+not drawn as transitions here; UML would show them as a self-transition
+with a guard such as <code>[failures &lt; 3]</code>.</p>
+<p><img src="images/06-state.png"
+alt="State diagram with the current state highlighted" /></p>
+<h2 id="6-er-diagrams">6. ER diagrams</h2>
+<p>Entities are tables with their columns; <strong>PK</strong> marks the
+primary key and <strong>FK</strong> a foreign key. Crow's foot marks
+show cardinality at each end of a relationship:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Mark</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>two bars</td>
+<td>exactly one</td>
+</tr>
+<tr class="even">
+<td>circle + bar</td>
+<td>zero or one</td>
+</tr>
+<tr class="odd">
+<td>bar + crow's foot</td>
+<td>one or many</td>
+</tr>
+<tr class="even">
+<td>circle + crow's foot</td>
+<td>zero or many</td>
+</tr>
+</tbody>
+</table>
+<p>A <code>USER</code> has zero or many <code>SESSION</code>s and zero
+or one <code>RESET_TOKEN</code>; each session and token belongs to
+exactly one user.</p>
+<p><img src="images/07-er.png"
+alt="ER diagram with crow&#39;s foot notation" /></p>
+<h2 id="7-flowcharts">7. Flowcharts</h2>
+<p>Rounded boxes start and end the flow, rectangles are steps, diamonds
+are decisions with labeled exits (yes/no). The login flow: enter email
+and password; if the password is correct, issue a session; otherwise
+count the failure; on the third failure lock the account, otherwise loop
+back. Note the overlap with the state diagram: the flowchart shows the
+<em>steps</em>, the state diagram shows <em>where the account ends
+up</em>.</p>
+<p><img src="images/08-flowchart.png" alt="Flowchart: login" /></p>
+<h2 id="8-diagram-guidelines-and-standards">8. Diagram guidelines and
+standards</h2>
+<p>A checklist for any diagram:</p>
+<ul>
+<li><strong>Titles:</strong> on every element (and on the diagram
+itself).</li>
+<li><strong>Lines:</strong> arrows with one clear meaning; for example
+solid for synchronous and dashed for asynchronous communication.</li>
+<li><strong>Shapes:</strong> one shape per kind of thing, used
+consistently.</li>
+<li><strong>Labels:</strong> on every element and every line.</li>
+<li><strong>Color:</strong> to distinguish things, never the only signal
+(think of color-blind readers and grey printers).</li>
+<li><strong>Keys:</strong> a legend that explains every shape, line and
+color.</li>
+</ul>
+<p>Common standards are <strong>UML</strong>, <strong>C4</strong>
+(context, container, component, code) and <strong>ArchiMate</strong>,
+and recommends low-fidelity sketches early on.</p>
+<p><img src="images/09-guidelines.png" alt="Diagram guidelines" /></p>
+<h2 id="9-real-world-diagrams-as-code-with-mermaid">9. Real world:
+diagrams as code with Mermaid</h2>
+<p>Diagrams in a drawing tool rot: nobody updates them when the code
+changes. <strong>Mermaid</strong> describes diagrams as text, so they
+live in the repository next to the code and change in the same pull
+requests. GitHub (and GitLab) render <code>```mermaid</code> blocks in
+Markdown files. The state diagram from the video, generated from the
+transition table:</p>
+<pre class="mermaid"><code>stateDiagram-v2
+    [*] --&gt; Unverified
+    Unverified --&gt; Active : verify email
+    Active --&gt; Locked : 3rd failed login
+    Locked --&gt; Active : reset password
+    Active --&gt; Closed : close account</code></pre>
+<p>Mermaid diagram types include flowchart, sequence, class, state,
+entity relationship, user journey, gantt, pie, quadrant, requirement,
+git graph, C4 (experimental), mindmap, timeline and more (check the
+Mermaid documentation for the current list).</p>
+<p>Back to the cost model: the everything diagram makes every reader
+scan 49 elements; each focused diagram in this lesson has between 5 and
+18, all of them about the question asked.</p>
+<p><img src="images/10-mermaid.png"
+alt="Diagrams as code with Mermaid" /></p>
+<h2 id="self-check">Self-check</h2>
+<ol type="1">
+<li>For each of the five diagram types, write one question it answers
+well and one it answers badly.</li>
+<li>What is the difference between a class diagram and an object
+diagram?</li>
+<li>In a sequence diagram, what do solid and dashed arrows mean? How
+would you show "if the token expired, return an error"?</li>
+<li>Add a "suspended by an admin" state to the account. Which
+transitions does it need? Write the Mermaid text.</li>
+<li>Read the crow's foot marks: what does circle plus crow's foot mean
+at the <code>SESSION</code> end?</li>
+<li>When would you choose a flowchart over a state diagram for the login
+logic?</li>
+<li>Check one diagram from your project against the six guidelines. What
+is missing?</li>
+</ol>
+
+</body>
+</html>

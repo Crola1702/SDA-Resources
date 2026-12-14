@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introduction to distributed systems: study guide</title>
+<style>
+body { font-family: system-ui, sans-serif; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; color: #1d2329; }
+a { color: #0b5cad; }
+img, video { max-width: 100%; border-radius: 6px; }
+video { width: 100%; background: #000; }
+pre { background: #f3f5f7; padding: .8rem; overflow-x: auto; border-radius: 6px; }
+code { font-size: .92em; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid #d0d7de; padding: .35rem .6rem; text-align: left; }
+.links { display: flex; gap: 1.2rem; flex-wrap: wrap; margin: .6rem 0 1.4rem; }
+</style>
+</head>
+<body>
+<p><a href="../../">SDA Resources</a></p>
+<video controls preload="metadata" src="distributed-systems.mp4"></video>
+<div class="links"><a href="slides/">Open the slides</a> <a href="distributed-systems.mp4" download>Download the video</a></div>
+<h1 id="introduction-to-distributed-systems-study-guide">Introduction to
+distributed systems: study guide</h1>
+<p>The guide follows the arc of the video: why we distribute, the cost
+of every network hop, the eight fallacies, failure types, stateless
+apps, service discovery, retries (storms, backoff, jitter), the circuit
+breaker in code, rate limiting, externalized configuration and health
+checks.</p>
+<h2 id="1-why-distribute-and-what-it-costs">1. Why distribute, and what
+it costs</h2>
+<p>One machine can only grow so far. Several machines give us
+<strong>scale</strong>, <strong>availability</strong> through redundant
+copies, and <strong>independent deploys</strong> for separate teams.</p>
+<p>The price: one checkout request now crosses five services (gateway,
+orders, payments, fraud, notify), one after the other.</p>
+<blockquote>
+<p><strong>cost = the chance that one request succeeds.</strong></p>
+</blockquote>
+<p>If each service alone works 99.9 % of the time, the chain works only
+if all five do:</p>
+<p>0.999 x 0.999 x 0.999 x 0.999 x 0.999 = <strong>0.995</strong></p>
+<p>One service fails once in 1,000 requests; the chain fails once in
+<strong>200</strong>, five times as often (simplified: independent
+failures). Every hop is a chance to fail.</p>
+<p><img src="images/01-problem.png"
+alt="One checkout crosses five services" /></p>
+<h2 id="2-the-eight-fallacies-of-distributed-computing">2. The eight
+fallacies of distributed computing</h2>
+<p>L. Peter Deutsch and colleagues at Sun Microsystems listed eight
+false assumptions:</p>
+<ol type="1">
+<li>The network is reliable.</li>
+<li>Latency is zero.</li>
+<li>Bandwidth is infinite.</li>
+<li>The network is secure.</li>
+<li>The topology never changes.</li>
+<li>There is only one administrator.</li>
+<li>Transport cost is zero.</li>
+<li>The network is homogeneous.</li>
+</ol>
+<p>Each pattern below exists because one of these is false.</p>
+<p><img src="images/02-fallacies.png" alt="The eight fallacies" /></p>
+<h2 id="3-failure-types">3. Failure types</h2>
+<ul>
+<li><strong>Crash:</strong> the node stops.</li>
+<li><strong>Omission:</strong> a message is lost.</li>
+<li><strong>Timing:</strong> the answer comes, but too late.</li>
+<li><strong>Byzantine:</strong> the node answers wrongly, by a bug or on
+purpose (the hardest to handle).</li>
+</ul>
+<p>From the caller, a <strong>dead service and a slow service look the
+same</strong>. The caller cannot tell them apart, so every remote call
+needs a <strong>timeout</strong>.</p>
+<p><img src="images/03-failures.png" alt="Failure types" /></p>
+<h2 id="4-stateless-apps-externalized-state">4. Stateless apps,
+externalized state</h2>
+<p>Redundancy means many copies of the app behind a load balancer. If
+one copy keeps a user's cart in its own memory (a
+<strong>stateful</strong> app, often with sticky sessions), the cart
+dies with that copy.</p>
+<p>Keep the apps <strong>stateless</strong>: move the state to a backing
+service, such as a session store or a database. Any copy can then serve
+any request and a copy can die without losing data. The state did not
+disappear; it moved to a service whose job is to keep it.</p>
+<p><img src="images/04-stateless.png"
+alt="Stateless apps, externalized state" /></p>
+<h2 id="5-service-discovery">5. Service discovery</h2>
+<p>Copies come and go, so callers cannot hard-code addresses. Each copy
+registers in a <strong>registry</strong> when it starts; callers look
+services up <strong>by name</strong> and pick one copy (client-side load
+balancing). A dead copy drops out of the registry without anybody
+changing configuration.</p>
+<p><img src="images/05-discovery.png" alt="Service discovery" /></p>
+<h2 id="6-retries-retry-storms-backoff-and-jitter">6. Retries, retry
+storms, backoff and jitter</h2>
+<p>A retry often works, because many failures are short. But retries
+multiply:</p>
+<ul>
+<li>three layers that each try up to three times send 3 x 3 x 3 =
+<strong>27</strong> calls to the bottom service for one click, while it
+is already struggling. That is a <strong>retry storm</strong>.</li>
+<li>Retry in <strong>one layer only</strong>, and only
+<strong>idempotent</strong> calls (safe to repeat). Reading an order is
+safe; charging a card twice is not, unless the request carries a unique
+idempotency key.</li>
+</ul>
+<p>Timing matters too. 1,000 clients fail at the same moment and retry
+with exponential backoff (base 4 s, so waits of 4, 8, 16 s):</p>
+<ul>
+<li><strong>Without jitter</strong> every client waits the same time:
+waves of <strong>1,000</strong> requests in the same second (at 4 s and
+12 s).</li>
+<li><strong>With full jitter</strong> each wait is random between 0 and
+the backoff: the busiest second gets <strong>381</strong> retries
+(seeded simulation in the source). The same work arrives as a stream
+instead of waves; the book calls these "kind clients".</li>
+</ul>
+<p><img src="images/06-retry-storm.png" alt="Retry storm" /> <img
+src="images/07-jitter.png" alt="Backoff with and without jitter" /></p>
+<h2 id="7-circuit-breaker">7. Circuit breaker</h2>
+<p>A circuit breaker stops calling a service that is down:</p>
+<ul>
+<li><strong>Closed:</strong> normal, calls go through. After 3 failures
+in a row it <strong>opens</strong>.</li>
+<li><strong>Open:</strong> calls fail at once, without touching the sick
+service, which gets time to recover.</li>
+<li><strong>Half-open:</strong> after 10 s, one trial call goes through.
+If it works the breaker closes; if it fails it opens again.</li>
+</ul>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> call(cb, request, now):</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> cb[<span class="st">&quot;state&quot;</span>] <span class="op">==</span> <span class="st">&quot;open&quot;</span>:</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> now <span class="op">-</span> cb[<span class="st">&quot;opened&quot;</span>] <span class="op">&lt;</span> <span class="dv">10</span>:</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="st">&quot;rejected&quot;</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>        cb[<span class="st">&quot;state&quot;</span>] <span class="op">=</span> <span class="st">&quot;half-open&quot;</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> request():</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>        cb[<span class="st">&quot;state&quot;</span>], cb[<span class="st">&quot;fails&quot;</span>] <span class="op">=</span> <span class="st">&quot;closed&quot;</span>, <span class="dv">0</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">&quot;ok&quot;</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    cb[<span class="st">&quot;fails&quot;</span>] <span class="op">+=</span> <span class="dv">1</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> cb[<span class="st">&quot;fails&quot;</span>] <span class="op">&gt;=</span> <span class="dv">3</span> <span class="kw">or</span> cb[<span class="st">&quot;state&quot;</span>] <span class="op">==</span> <span class="st">&quot;half-open&quot;</span>:</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>        cb[<span class="st">&quot;state&quot;</span>], cb[<span class="st">&quot;opened&quot;</span>] <span class="op">=</span> <span class="st">&quot;open&quot;</span>, now</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="st">&quot;failed&quot;</span></span></code></pre></div>
+<p>Calls at t = 0, 1, 2 fail (the breaker opens at t = 2); calls at t =
+4 and 8 are rejected at once; at t = 13 it goes half-open, the trial
+works, and it closes. Failing fast is a feature: the caller can show a
+fallback instead of hanging.</p>
+<p><img src="images/08-breaker.png" alt="Circuit breaker states" /> <img
+src="images/09-breaker-code.png" alt="The breaker in code" /></p>
+<h2 id="8-rate-limiting-with-a-token-bucket">8. Rate limiting with a
+token bucket</h2>
+<p>A token bucket holds up to 5 tokens and gains 1 token per second;
+each request takes one. 8 requests arrive at once: <strong>5 pass, 3 get
+429 Too Many Requests</strong>. Two seconds later 2 tokens are back, so
+2 of the next 3 requests pass. Bursts up to the capacity are allowed;
+the long-run rate is capped.</p>
+<p><img src="images/10-rate-limit.png" alt="Token bucket" /></p>
+<h2 id="9-externalized-configuration-and-health-checks">9. Externalized
+configuration and health checks</h2>
+<ul>
+<li><strong>Externalized configuration:</strong> build once, run the
+same artifact in dev, staging and prod; only the configuration (database
+address, credentials, feature flags) comes from outside. Twelve-Factor
+App, factor III "Config": store config in the environment, never in the
+code.</li>
+<li><strong>Health checks:</strong> the platform keeps asking each copy
+how it is doing. <strong>Liveness:</strong> is the process alive? If
+not, restart it. <strong>Readiness:</strong> can it take traffic now
+(for example, has it reached its database)? If not, the load balancer
+stops sending it requests until it is ready.</li>
+</ul>
+<p><img src="images/11-config.png" alt="Externalized configuration" />
+<img src="images/12-health.png" alt="Health checks" /></p>
+<h2 id="self-check">Self-check</h2>
+<ol type="1">
+<li>Six services at 99.9 % each are called in sequence. What is the
+availability of the chain, and one failure in how many requests?</li>
+<li>Pick three fallacies and name a pattern from this lesson that
+defends against each.</li>
+<li>Why can a caller not tell a crash from a timing failure? What does
+that imply for every remote call?</li>
+<li>Your app keeps uploaded files on the local disk. What breaks when
+you run three copies, and how do you fix it?</li>
+<li>Four layers each try twice (one retry). How many calls reach the
+bottom service? Where should the retry live instead?</li>
+<li>Walk the circuit breaker code for calls at t = 0 (fail), 1 (fail), 2
+(ok), 3 (fail). What is the state after each?</li>
+<li>A token bucket has capacity 10 and refills 2 per second. 15 requests
+arrive at t = 0 and 6 at t = 3. How many pass each time?</li>
+<li>What is the difference between liveness and readiness, and what does
+the platform do for each?</li>
+</ol>
+
+</body>
+</html>

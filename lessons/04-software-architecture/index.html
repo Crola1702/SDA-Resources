@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introduction to software architecture: study guide</title>
+<style>
+body { font-family: system-ui, sans-serif; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; color: #1d2329; }
+a { color: #0b5cad; }
+img, video { max-width: 100%; border-radius: 6px; }
+video { width: 100%; background: #000; }
+pre { background: #f3f5f7; padding: .8rem; overflow-x: auto; border-radius: 6px; }
+code { font-size: .92em; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid #d0d7de; padding: .35rem .6rem; text-align: left; }
+.links { display: flex; gap: 1.2rem; flex-wrap: wrap; margin: .6rem 0 1.4rem; }
+</style>
+</head>
+<body>
+<p><a href="../../">SDA Resources</a></p>
+<video controls preload="metadata" src="software-architecture.mp4"></video>
+<div class="links"><a href="slides/">Open the slides</a> <a href="software-architecture.mp4" download>Download the video</a></div>
+<h1 id="introduction-to-software-architecture-study-guide">Introduction
+to software architecture: study guide</h1>
+<p>The guide follows the arc of the video: a food delivery app with a
+cost model, the layered architecture, layers versus tiers, technical
+versus domain partitioning, client-server, the four meanings of
+event-driven, microservices, how to choose a style, and event sourcing
+in code.</p>
+<h2 id="1-the-problem-and-the-cost-model">1. The problem and the cost
+model</h2>
+<p>We build a food delivery app: customers browse restaurants, place an
+order, track the courier and pay. The app changes every week, so:</p>
+<blockquote>
+<p><strong>cost = how many parts of the code one change
+touches.</strong></p>
+</blockquote>
+<p>Every part touched means more people to coordinate, more to test and
+more to deploy.</p>
+<p><img src="images/01-problem.png"
+alt="The problem and the cost model" /></p>
+<h2 id="2-layered-architecture">2. Layered architecture</h2>
+<p>The layered (n-tiered) style is, in the book's words, the de facto
+standard for most applications. Components are organized in horizontal
+<strong>layers</strong>, one per technical concern:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Layer</th>
+<th>Job</th>
+<th>Also called</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Presentation</td>
+<td>screens, requests</td>
+<td>delivery mechanism</td>
+</tr>
+<tr class="even">
+<td>Business</td>
+<td>business rules</td>
+<td>business logic</td>
+</tr>
+<tr class="odd">
+<td>Persistence</td>
+<td>talks to the database</td>
+<td>persistence</td>
+</tr>
+<tr class="even">
+<td>Database</td>
+<td>stores the data</td>
+<td>(data store)</td>
+</tr>
+</tbody>
+</table>
+<p>Some teams also name a <strong>domain</strong> layer: the entities
+and rules of the business that the other layers use (the center of
+Robert C. Martin's Clean Architecture).</p>
+<ul>
+<li><strong>Closed layers:</strong> a request goes down through every
+layer and may not skip one.</li>
+<li><strong>Layers of isolation:</strong> a change in one layer (for
+example, replacing the database) does not reach layers that do not
+depend on it.</li>
+<li><strong>Architecture sinkhole anti-pattern:</strong> requests that
+pass through layers doing nothing but forwarding. Some of it is normal;
+if most requests do it, the style is a poor fit.</li>
+</ul>
+<p><img src="images/02-layered.png" alt="Layered architecture" /></p>
+<h2 id="3-layers-are-logical-tiers-are-physical">3. Layers are logical,
+tiers are physical</h2>
+<p>A <strong>layer</strong> says how the code is organized. A
+<strong>tier</strong> says where it runs. The same four layers can be
+deployed as:</p>
+<ul>
+<li>presentation, business and persistence in one unit, the database
+apart: <strong>2 tiers</strong>;</li>
+<li>presentation on its own (for example in the browser), business and
+persistence together, the database apart: <strong>3 tiers</strong>;</li>
+<li>all four in one unit, including an embedded database: <strong>1
+tier</strong>.</li>
+</ul>
+<p>A layered application is therefore not automatically a three-tier
+application.</p>
+<p><img src="images/03-tiers.png"
+alt="Same layers, different tiers" /></p>
+<h2 id="4-technical-versus-domain-partitioning">4. Technical versus
+domain partitioning</h2>
+<p>Every domain (orders, restaurants, couriers, payments) has code in
+every layer. The top-level split decides what one change costs:</p>
+<ul>
+<li><strong>Technical partitioning</strong> groups the code by technical
+concern: the layers. Adding tipping to payments needs a button, a rule,
+a query and a column: it touches <strong>all 4 groups</strong>.</li>
+<li><strong>Domain partitioning</strong> groups the code by business
+domain (inspired by Domain-Driven Design). The same change stays inside
+<strong>1 group</strong>, payments: one part to change, one team to talk
+to.</li>
+</ul>
+<p>Most changes follow a business workflow, so most changes cut across
+every layer in a technically partitioned system. Inside a domain you can
+still have layers; the question is only what the top-level split is.
+Conway's Law applies: the structure tends to mirror the team
+structure.</p>
+<p><img src="images/04-partitioning.png"
+alt="Technical vs domain partitioning" /></p>
+<h2 id="5-client-server">5. Client-server</h2>
+<p>Many clients (web app, mobile app, restaurant tablet) send requests
+to one server, which owns the rules and the data. Each client asks and
+waits for the answer: <strong>request/response</strong>. It is simple,
+and it couples the caller to the answer and to the server being
+available. A layered application usually runs as the server.</p>
+<p><img src="images/05-client-server.png" alt="Client-server" /></p>
+<h2 id="6-event-driven-four-different-meanings">6. Event-driven: four
+different meanings</h2>
+<p>In an event-driven system a service announces that something happened
+and does not wait for anyone. Martin Fowler ("What do you mean by
+Event-Driven?", 2017, and his GOTO 2017 talk) points out that the term
+covers at least four patterns:</p>
+<ol type="1">
+<li><strong>Event notification.</strong> Orders publishes a small event,
+<code>OrderPlaced #42</code>, and does not know who listens. Because the
+event carries only the id, each listener calls back for details: with 3
+listeners (couriers, kitchen, billing) that is <strong>3 calls
+back</strong> for every event. Low coupling in code, but the overall
+flow is hard to see.</li>
+<li><strong>Event-carried state transfer.</strong> The event carries the
+data listeners need (address, items). <strong>No calls back</strong>;
+each listener keeps its own copy and keeps working when orders is down.
+Trade-off: the data lives in several places and copies can be briefly
+out of date.</li>
+<li><strong>Event sourcing.</strong> Store every event that changed the
+state, not the state itself. A wallet: deposit 50, pay 20, pay 15,
+deposit 10. The balance, <strong>25</strong>, is not stored; it is
+rebuilt by replaying the log. Replaying only the first two events gives
+the balance at that moment, <strong>30</strong>. You get an audit trail
+and time travel; the price is replays or snapshots for reads, and the
+log's events must stay readable forever.</li>
+<li><strong>CQRS</strong> (Command Query Responsibility Segregation).
+Commands go to a write model (here the event log); events update a
+separate read model shaped for the screens; queries only touch the read
+model. Reads are fast and simple; the read model may lag behind the
+writes. CQRS often goes with event sourcing, but not always.</li>
+</ol>
+<p>When someone says "event-driven", ask which of the four they
+mean.</p>
+<p>Richards and Ford also describe two topologies for event-driven
+systems: the <strong>broker</strong> topology (no central coordinator,
+events chain from processor to processor) and the
+<strong>mediator</strong> topology (a mediator orchestrates the steps of
+a workflow).</p>
+<p><img src="images/06-notification.png"
+alt="Event notification: a small event, then a call back" /> <img
+src="images/07-state-transfer.png" alt="Event-carried state transfer" />
+<img src="images/08-event-sourcing.png" alt="Event sourcing" /> <img
+src="images/09-cqrs.png" alt="CQRS" /></p>
+<h2 id="7-microservices">7. Microservices</h2>
+<p>Take domain partitioning all the way and each domain becomes its own
+service:</p>
+<ul>
+<li>each service owns its data: no other service reads its database
+directly (a <strong>bounded context</strong>, from Domain-Driven
+Design);</li>
+<li>clients reach the services through an API gateway (API layer);</li>
+<li>each service is deployed and scaled on its own.</li>
+</ul>
+<p><strong>Gain:</strong> independence. Payments can ship tipping
+without waiting for anyone. <strong>Price:</strong> every call crosses
+the network (it can fail or be slow) and one transaction can no longer
+span two databases. That price is the topic of lesson 05, distributed
+systems.</p>
+<p><img src="images/10-microservices.png" alt="Microservices" /></p>
+<h2 id="8-choosing-a-style">8. Choosing a style</h2>
+<p>Everything is a trade-off (lesson 01). Start from the top three
+architectural characteristics:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Style</th>
+<th>Strengths</th>
+<th>Costs</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Layered</td>
+<td>simple, cheap to start</td>
+<td>changes ripple across layers; deployed and scaled as one unit</td>
+</tr>
+<tr class="even">
+<td>Event-driven</td>
+<td>responsive, decoupled, scales well</td>
+<td>hard to test and to follow a request; eventual consistency</td>
+</tr>
+<tr class="odd">
+<td>Microservices</td>
+<td>independent deploys, scaling and teams</td>
+<td>network, data consistency, operational cost</td>
+</tr>
+</tbody>
+</table>
+<p><img src="images/11-choosing.png" alt="Choosing a style" /></p>
+<h2 id="9-event-sourcing-in-code">9. Event sourcing in code</h2>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> replay(events):</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    balance <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> kind, amount <span class="kw">in</span> events:</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> kind <span class="op">==</span> <span class="st">&quot;deposit&quot;</span>:</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>            balance <span class="op">+=</span> amount</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span>:</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>            balance <span class="op">-=</span> amount</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> balance</span></code></pre></div>
+<p><code>replay([("deposit", 50), ("pay", 20), ("pay", 15), ("deposit", 10)])</code>
+returns 25; with only the first two events it returns 30. The video runs
+this exact code under a tracer. A new event only appends to the log;
+nothing is overwritten.</p>
+<p><img src="images/12-code.png"
+alt="Tracing replay over the wallet&#39;s events" /></p>
+<h2 id="self-check">Self-check</h2>
+<ol type="1">
+<li>Name the four standard layers and the job of each. What does "closed
+layer" mean, and what does it buy you?</li>
+<li>Draw the same four layers deployed as one, two and three tiers.</li>
+<li>List three changes to the food delivery app and count the parts each
+touches with technical and with domain partitioning.</li>
+<li>Why does event notification create calls back, and how does
+event-carried state transfer remove them? What does it cost?</li>
+<li>Replay deposit 30, pay 10, deposit 5, pay 20. What is the balance
+after each event?</li>
+<li>Is CQRS the same as event sourcing? Explain with the write model and
+the read model.</li>
+<li>Pick a style for a small internal tool with two developers, and for
+a platform with ten teams. Justify each with three characteristics.</li>
+</ol>
+
+</body>
+</html>

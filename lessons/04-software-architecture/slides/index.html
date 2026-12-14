@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Manim Slides</title>
+<link href="software-architecture_assets/reveal.css" rel="stylesheet"/>
+<link href="software-architecture_assets/black.css" rel="stylesheet"/>
+<!-- Theme used for syntax highlighting of code -->
+<!-- <link rel="stylesheet" href="lib/css/zenburn.css"> -->
+<link href="software-architecture_assets/zenburn.css" rel="stylesheet"/>
+<!-- <link rel="stylesheet" href="index.css"> -->
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/ef56208410117bef.mp4" data-background-video-muted="">
+<aside class="notes" data-markdown="">Welcome. This lesson introduces the main software architecture styles, and how to choose between them.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/7974ea2e008c61d3.mp4">
+<aside class="notes" data-markdown="">Here is our problem. We are building a food delivery app.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/6e6c0fe0591b71cb.mp4">
+<aside class="notes" data-markdown="">Customers browse restaurants, place an order, track the courier and pay.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/c1a0a2d3928d88ee.mp4">
+<aside class="notes" data-markdown="">The app will change every week. So our cost model is how many parts of the code a single change touches.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/626fe256b75e4b32.mp4">
+<aside class="notes" data-markdown="">Every part we touch means more people to coordinate, more to test, and more to deploy.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/afc24e283c21a5e5.mp4">
+<aside class="notes" data-markdown="">The most common answer is the layered architecture. The book calls it the de facto standard.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/3abf9aad692224ab.mp4">
+<aside class="notes" data-markdown="">Presentation handles screens and requests. Business holds the rules. Persistence talks to the database.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/1e2e82bc55604337.mp4">
+<aside class="notes" data-markdown="">And the database layer stores the data. Each layer only knows about the layer below it.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/067e4a100890d0cd.mp4">
+<aside class="notes" data-markdown="">Layers are usually closed. A request goes down through every layer, it may not skip one.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/66a3ca4c9fe2d120.mp4">
+<aside class="notes" data-markdown="">That gives layers of isolation. We can replace the database without touching the presentation code.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/3de3f2fa2031b4f2.mp4">
+<aside class="notes" data-markdown="">You will also hear them called delivery mechanism, business logic, persistence and domain. The idea is the same.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/ab6e55a1150cb223.mp4">
+<aside class="notes" data-markdown="">Layers are logical. They say how the code is organized. Tiers are physical. They say where the code runs.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/164bc8fefeee34dc.mp4">
+<aside class="notes" data-markdown="">The same four layers can be deployed in different ways. Each frame is one deployment unit.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/03491667b81f5465.mp4">
+<aside class="notes" data-markdown="">Here presentation, business and persistence run in one process, and the database runs apart. Two tiers.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/ceb2488dd0645121.mp4">
+<aside class="notes" data-markdown="">Here the presentation runs on its own, for example in the browser. Three tiers.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/386330df49bb7fe6.mp4">
+<aside class="notes" data-markdown="">And here everything runs in one unit, even the database, as in a small embedded product. One tier.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/a717b502c5fed940.mp4">
+<aside class="notes" data-markdown="">So a layered app is not automatically a three tier app. The layers stay the same, only the deployment changes.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/3f314e7ced9f0d84.mp4">
+<aside class="notes" data-markdown="">Now look at all the code at once. Every domain, like orders or payments, has some code in every layer.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/810e42a610d99ceb.mp4">
+<aside class="notes" data-markdown="">Layers group the code by technical concern. The book calls this technical partitioning.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/d47ba341b504408c.mp4">
+<aside class="notes" data-markdown="">Now a real change arrives. Customers want to add a tip when they pay.
+
+Ask the room: How many groups does adding tipping touch with each partitioning?</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/769e09c7ce4c4aef.mp4">
+<aside class="notes" data-markdown="">Tipping needs a new button, a new rule, a new query and a new column. It touches all 4 layers.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/ae164942d2bb6519.mp4">
+<aside class="notes" data-markdown="">Most changes follow a business workflow like this one, so most changes cut across every layer.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/dcb707ada6b69571.mp4">
+<aside class="notes" data-markdown="">Domain partitioning groups the code by business domain instead, like the columns here.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/590a35b9abe0db5e.mp4">
+<aside class="notes" data-markdown="">Now the same tipping change stays inside one group, payments. One part to change, one team to talk to.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/f03c0fa837e48054.mp4">
+<aside class="notes" data-markdown="">Inside a domain you can still have layers. The question is only what the top level split is.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/904171415d287d5b.mp4">
+<aside class="notes" data-markdown="">Before events and services, one more classic style: client-server.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/0b46a0b8aa81d264.mp4">
+<aside class="notes" data-markdown="">Many clients, like the web app, the mobile app and the tablet, send requests to one server.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/2846a5820746c1a8.mp4">
+<aside class="notes" data-markdown="">The server owns the rules and the data. Each client asks and waits for an answer. That is request and response.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/50f124bbb898f23c.mp4">
+<aside class="notes" data-markdown="">Event-driven architecture turns this around. A service announces that something happened, and does not wait.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/485ec7c6c59c2f1f.mp4">
+<aside class="notes" data-markdown="">Martin Fowler points out that event-driven means at least four different things. Let us take them one by one.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/8ae129f3c0d6a7de.mp4">
+<aside class="notes" data-markdown="">One: event notification. The orders service publishes a small event: order 42 was placed.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/237a9cc8139822a6.mp4">
+<aside class="notes" data-markdown="">Orders does not know who listens. But the event carries only the id, so each listener calls back for the details.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/bf5dbc54af960114.mp4">
+<aside class="notes" data-markdown="">With 3 listeners, that is 3 calls back to orders for every event.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/85fc3e735a56c741.mp4">
+<aside class="notes" data-markdown="">Two: event-carried state transfer. Now the event carries the data the listeners need, like the address and the items.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/e51b49d0e3f43528.mp4">
+<aside class="notes" data-markdown="">No listener calls back. Each keeps its own copy, so it keeps working even when orders is down.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/0d15a886f52c8b44.mp4">
+<aside class="notes" data-markdown="">The trade-off: the data now lives in several places, and the copies can be briefly out of date.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/74e88dff5ac6e294.mp4">
+<aside class="notes" data-markdown="">Three: event sourcing. Instead of storing the current state, we store every event that changed it.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/f7de1764c8d11c7b.mp4">
+<aside class="notes" data-markdown="">Take a customer wallet. Deposit 50, pay 20, pay 15, deposit 10. The current balance, 25, is not stored anywhere.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/be3364d9e4b2a6b5.mp4">
+<aside class="notes" data-markdown="">We get it by replaying the log. Replay only the first two events, and we see the balance at that moment, 30.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/b370e8a3ae5cdd2e.mp4">
+<aside class="notes" data-markdown="">So we get a full audit trail and time travel for free. The price is that every read needs a replay or a snapshot.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/16980f2ed5dc5899.mp4">
+<aside class="notes" data-markdown="">Four: CQRS, command query responsibility segregation. It splits writing from reading.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/52cbb82733ca2a11.mp4">
+<aside class="notes" data-markdown="">Commands go to the write model, here our event log. Each event also updates a read model, shaped for the screens.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/4f0d7e1848bfcda3.mp4">
+<aside class="notes" data-markdown="">Queries only touch the read model, so reads are fast and simple. The read model may lag a little behind the writes.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/3a8acd56d3a2b297.mp4">
+<aside class="notes" data-markdown="">CQRS often goes with event sourcing, but not always. When someone says event-driven, ask which of the four they mean.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/7a704775091464ba.mp4">
+<aside class="notes" data-markdown="">Now take domain partitioning all the way. Each domain becomes its own service. That is microservices.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/c20546d6b50c9b3c.mp4">
+<aside class="notes" data-markdown="">Each service owns its own data. No other service reads its database directly. The book calls this a bounded context.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/59a7aa22753d38d3.mp4">
+<aside class="notes" data-markdown="">Clients reach the services through a gateway, and each service is deployed and scaled on its own.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/b186da9de9825df1.mp4">
+<aside class="notes" data-markdown="">The gain is independence. Payments can ship tipping today without waiting for anyone.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/853de9909f510789.mp4">
+<aside class="notes" data-markdown="">The price is the network. Every call can fail or be slow, and one transaction can no longer span two databases.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/fa56e0a0edaef018.mp4">
+<aside class="notes" data-markdown="">That price is the topic of the next lesson, distributed systems.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/f03e1106fcd2c49d.mp4">
+<aside class="notes" data-markdown="">So which style should we pick? As always in architecture, it is a trade-off.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/bd668c538f0bff19.mp4">
+<aside class="notes" data-markdown="">Layered is simple and cheap to start. But changes ripple across the layers, and it scales as one unit.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/feac7e0e54266659.mp4">
+<aside class="notes" data-markdown="">Event-driven is responsive and decoupled, and it scales well. But it is harder to test and to follow a request.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/4dea533c5fb3b4ab.mp4">
+<aside class="notes" data-markdown="">Microservices give independent deploys and scaling. They pay with the network and with data consistency.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/f85afb5f1e60d03d.mp4">
+<aside class="notes" data-markdown="">Go back to the top three characteristics from lesson one, and pick the style that serves them best.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/f238e44917f7c600.mp4">
+<aside class="notes" data-markdown="">Let us summarize what we learned.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/164b029fd2f415e8.mp4">
+<aside class="notes" data-markdown="">First, layers are a logical split by technical concern. Tiers are the physical split, where the layers run.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/5adcbc696a6cf5cf.mp4">
+<aside class="notes" data-markdown="">Second, if most changes follow a business workflow, partition by domain. Then one change touches one part.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/df813ad5152a68ae.mp4">
+<aside class="notes" data-markdown="">Third, event-driven can mean notification, state transfer, event sourcing or CQRS. Say which one you mean.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/a753d23f16a55a1b.mp4">
+<aside class="notes" data-markdown="">Fourth, microservices give independent deploys and scaling, and the price is a distributed system.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/9868fd2516d0d798.mp4">
+<aside class="notes" data-markdown="">To finish, here is event sourcing in code. The replay function rebuilds the balance from the log.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/27bdf723fd560970.mp4">
+<aside class="notes" data-markdown="">The balance starts at zero. Nothing is stored except the events.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/8db91196c8142eaf.mp4">
+<aside class="notes" data-markdown="">First event: deposit 50.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/18801e061eab3b1a.mp4">
+<aside class="notes" data-markdown="">A deposit, so we add. The balance is now 50.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/a173351739324f43.mp4">
+<aside class="notes" data-markdown="">Next event: pay 20.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/a6ba653ed11d6abb.mp4">
+<aside class="notes" data-markdown="">Not a deposit, so we subtract. The balance is now 30.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/63ae043069a4d76d.mp4">
+<aside class="notes" data-markdown="">Next event: pay 15.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/4d5d13701f0377e2.mp4">
+<aside class="notes" data-markdown="">Not a deposit, so we subtract. The balance is now 15.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/06c563ff759ff322.mp4">
+<aside class="notes" data-markdown="">Next event: deposit 10.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/054ce1ba692c8618.mp4">
+<aside class="notes" data-markdown="">A deposit, so we add. The balance is now 25.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/4e051d05dd6594c0.mp4">
+<aside class="notes" data-markdown="">No events are left, so the loop ends.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/5cb54cc68cfd6d1e.mp4">
+<aside class="notes" data-markdown="">The function returns 25, the current balance, rebuilt from history.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/aec0f229f3c72eab.mp4">
+<aside class="notes" data-markdown="">A new event only appends to the log. Nothing is ever overwritten, which is the whole point.</aside>
+</section>
+<section data-background-color="#14161c" data-background-size="contain" data-background-video="software-architecture_assets/00ba65ca754b2f35.mp4">
+<aside class="notes" data-markdown="">That is all for this lesson. Write down one question and bring it to the next session.
+
+Prompts if the room is quiet: Is your current project partitioned by technical layer or by domain? Where does that hurt? Which of Fowler's four meanings of event-driven have you used, perhaps without naming it? What would make you split a monolith into microservices, and what would stop you?</aside>
+</section>
+</div>
+</div>
+<script src="software-architecture_assets/reveal.js"></script>
+<script src="software-architecture_assets/notes.js"></script>
+<!-- To include plugins, see: https://revealjs.com/plugins/ -->
+<script src="software-architecture_assets/markdown.js"></script>
+<!-- <script src="index.js"></script> -->
+<script>
+      Reveal.initialize({
+        /// The list of RevealJS plugins.
+        plugins: [ RevealMarkdown, RevealNotes ],
+        // The "normal" size of the presentation, aspect ratio will
+        // be preserved when the presentation is scaled to fit different
+        // resolutions. Can be specified using percentage units.
+        width: '100%',
+        height: '100%',
+        // Factor of the display size that should remain empty around
+        // the content
+        margin: 0.04,
+        // Bounds for smallest/largest possible scale to apply to content
+        minScale: 0.2,
+        maxScale: 2.0,
+        // Display presentation control arrows
+        controls: false,
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: true,
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'bottom-right',
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+        // Display a presentation progress bar
+        progress: false,
+        // Display the page number of the current slide
+        // - true:    Show slide number
+        // - false:   Hide slide number
+        //
+        // Can optionally be set as a string that specifies the number formatting:
+        // - "h.v":   Horizontal . vertical slide number (default)
+        // - "h/v":   Horizontal / vertical slide number
+        // - "c":   Flattened slide number
+        // - "c/t":   Flattened slide number / total slides
+        //
+        // Alternatively, you can provide a function that returns the slide
+        // number for the current slide. The function should take in a slide
+        // object and return an array with one string [slideNumber] or
+        // three strings [n1,delimiter,n2]. See #formatSlideNumber().
+        slideNumber: false,
+        // Can be used to limit the contexts in which the slide number appears
+        // - "all":      Always show the slide number
+        // - "print":    Only when printing to PDF
+        // - "speaker":  Only in the speaker view
+        showSlideNumber: 'all',
+        // Use 1 based indexing for # links to match slide number (default is zero
+        // based)
+        hashOneBasedIndex: false,
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: false,
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: false,
+        // Enable support for jump-to-slide navigation shortcuts
+        jumpToSlide: true,
+        // Push each slide change to the browser history.  Implies `hash: true`
+        history: false,
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+        // Optional function that blocks keyboard events when retuning false
+        //
+        // If you set this to 'focused', we will only capture keyboard events
+        // for embedded decks when they are in focus
+        keyboardCondition: null,
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+        // Enable the slide overview mode
+        overview: true,
+        // Vertical centering of slides
+        center: true,
+        // Enables touch navigation on devices with touch input
+        touch: true,
+        // Loop the presentation
+        loop: false,
+        // Change the presentation direction to be RTL
+        rtl: false,
+        // Changes the behavior of our navigation directions.
+        //
+        // "default"
+        // Left/right arrow keys step between horizontal slides, up/down
+        // arrow keys step between vertical slides. Space key steps through
+        // all slides (both horizontal and vertical).
+        //
+        // "linear"
+        // Removes the up/down arrows. Left/right arrows step through all
+        // slides (both horizontal and vertical).
+        //
+        // "grid"
+        // When this is enabled, stepping left/right from a vertical stack
+        // to an adjacent vertical stack will land you at the same vertical
+        // index.
+        //
+        // Consider a deck with six slides ordered in two vertical stacks:
+        // 1.1    2.1
+        // 1.2    2.2
+        // 1.3    2.3
+        //
+        // If you're on slide 1.3 and navigate right, you will normally move
+        // from 1.3 -> 2.1. If "grid" is used, the same navigation takes you
+        // from 1.3 -> 2.3.
+        navigationMode: 'default',
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+        // Turns fragments on and off globally
+        fragments: true,
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: true,
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+        // Flags if we should show a help overlay when the question-mark
+        // key is pressed
+        help: true,
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+        // Global override for autolaying embedded media (video/audio/iframe)
+        // - null:   Media will only autoplay if data-autoplay is present
+        // - true:   All media will autoplay, regardless of individual setting
+        // - false:  No media will autoplay, regardless of individual setting
+        autoPlayMedia: null,
+        // Global override for preloading lazy-loaded iframes
+        // - null:   Iframes with data-src AND data-preload will be loaded when within
+        //           the viewDistance, iframes with only data-src will be loaded when visible
+        // - true:   All iframes with data-src will be loaded when within the viewDistance
+        // - false:  All iframes with data-src will be loaded only when visible
+        preloadIframes: null,
+        // Can be used to globally disable auto-animation
+        autoAnimate: true,
+        // Optionally provide a custom element matcher that will be
+        // used to dictate which elements we can animate between.
+        autoAnimateMatcher: null,
+        // Default settings for our auto-animate transitions, can be
+        // overridden per-slide or per-element via data arguments
+        autoAnimateEasing: 'ease',
+        autoAnimateDuration: 1.0,
+        autoAnimateUnmatched: true,
+        // CSS properties that can be auto-animated. Position & scale
+        // is matched separately so there's no need to include styles
+        // like top/right/bottom/left, width/height or margin.
+        autoAnimateStyles: ['opacity', 'color', 'background-color', 'padding', 'font-size', 'line-height', 'letter-spacing', 'border-width', 'border-color', 'border-radius', 'outline', 'outline-offset'],
+        // Controls automatic progression to the next slide
+        // - 0:      Auto-sliding only happens if the data-autoslide HTML attribute
+        //           is present on the current slide or fragment
+        // - 1+:     All slides will progress automatically at the given interval
+        // - false:  No auto-sliding, even if data-autoslide is present
+        autoSlide: 0,
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+        // Use this method for navigation when auto-sliding (defaults to navigateNext)
+        autoSlideMethod: null,
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+        // Opens links in an iframe preview overlay
+        // Add `data-preview-link` and `data-preview-link="false"` to customize each link
+        // individually
+        previewLinks: false,
+        // Exposes the reveal.js API through window.postMessage
+        postMessage: true,
+        // Dispatches all reveal.js events to the parent window through postMessage
+        postMessageEvents: false,
+        // Focuses body when page changes visibility to ensure keyboard shortcuts work
+        focusBodyOnPageVisibilityChange: true,
+        // Transition style
+        transition: 'none', // none/fade/slide/convex/concave/zoom
+        // Transition speed
+        transitionSpeed: 'default', // default/fast/slow
+        // Transition style for full page slide backgrounds
+        backgroundTransition: 'none', // none/fade/slide/convex/concave/zoom
+        // The maximum number of pages a single slide can expand onto when printing
+        // to PDF, unlimited by default
+        pdfMaxPagesPerSlide: Number.POSITIVE_INFINITY,
+        // Prints each fragment on a separate slide
+        pdfSeparateFragments: true,
+        // Offset used to reduce the height of content within exported PDF pages.
+        // This exists to account for environment differences based on how you
+        // print to PDF. CLI printing options, like phantomjs and wkpdf, can end
+        // on precisely the total height of the document whereas in-browser
+        // printing has to end one pixel before.
+        pdfPageHeightOffset: -1,
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+        // The display mode that will be used to show slides
+        display: 'block',
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000
+      });
+      // Override SPACE to play / pause the video
+      Reveal.addKeyBinding(
+        {
+          keyCode: 32,
+          key: 'SPACE',
+          description: 'Play / pause video'
+        },
+        () => {
+          var currentVideos = Reveal.getCurrentSlide().slideBackgroundContentElement.getElementsByTagName("video");
+          if (currentVideos.length > 0) {
+            if (currentVideos[0].paused == true) currentVideos[0].play();
+            else currentVideos[0].pause();
+          } else {
+            Reveal.next();
+          }
+        }
+      );
+    </script>
+</body>
+</html>

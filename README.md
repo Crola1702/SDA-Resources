@@ -11,4 +11,9 @@ Software Design and Architecture lessons, built with [Manim](https://www.manim.c
 | # | Lesson | Guide | Slides |
 |---|---|---|---|
 | 01 | Introduction to software design | [guide](https://crola1702.github.io/SDA-Resources/lessons/01-software-design/) | [slides](https://crola1702.github.io/SDA-Resources/lessons/01-software-design/slides/) |
+| 02 | Design patterns | [guide](https://crola1702.github.io/SDA-Resources/lessons/02-design-patterns/) | [slides](https://crola1702.github.io/SDA-Resources/lessons/02-design-patterns/slides/) |
+| 03 | Diagrams | [guide](https://crola1702.github.io/SDA-Resources/lessons/03-diagrams/) | [slides](https://crola1702.github.io/SDA-Resources/lessons/03-diagrams/slides/) |
+| 04 | Introduction to software architecture | [guide](https://crola1702.github.io/SDA-Resources/lessons/04-software-architecture/) | [slides](https://crola1702.github.io/SDA-Resources/lessons/04-software-architecture/slides/) |
+| 05 | Introduction to distributed systems | [guide](https://crola1702.github.io/SDA-Resources/lessons/05-distributed-systems/) | [slides](https://crola1702.github.io/SDA-Resources/lessons/05-distributed-systems/slides/) |
+| 06 | Resilience and observability | [guide](https://crola1702.github.io/SDA-Resources/lessons/06-resilience-observability/) | [slides](https://crola1702.github.io/SDA-Resources/lessons/06-resilience-observability/slides/) |
 | 07 | Consistent hashing | [guide](https://crola1702.github.io/SDA-Resources/lessons/07-consistent-hashing/) | [slides](https://crola1702.github.io/SDA-Resources/lessons/07-consistent-hashing/slides/) |
